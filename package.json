@@ -4,19 +4,39 @@
   "main": "index.ts",
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "web": "expo start --web"
   },
   "dependencies": {
+    "@gorhom/bottom-sheet": "^5.2.13",
+    "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~54.0.33",
+    "expo-dev-client": "~6.0.21",
     "expo-status-bar": "~3.0.9",
+    "i18next": "^26.0.8",
+    "lucide-react-native": "^1.14.0",
+    "nativewind": "^4.1.23",
     "react": "19.1.0",
-    "react-native": "0.81.5"
+    "react-i18next": "^17.0.6",
+    "react-native": "0.81.5",
+    "react-native-css-interop": "^0.2.3",
+    "react-native-gesture-handler": "~2.28.0",
+    "react-native-gifted-charts": "^1.4.76",
+    "react-native-linear-gradient": "^2.8.3",
+    "react-native-reanimated": "~4.1.1",
+    "react-native-safe-area-context": "~5.6.0",
+    "react-native-svg": "15.12.1",
+    "reanimated-color-picker": "^4.2.0",
+    "tailwindcss": "^3.4.14"
   },
   "devDependencies": {
     "@types/react": "~19.1.0",
+    "babel-preset-expo": "~54.0.10",
     "typescript": "~5.9.2"
+  },
+  "overrides": {
+    "react-native-worklets": "0.5.0"
   },
   "private": true
 }
