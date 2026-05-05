@@ -57,7 +57,7 @@ export const AddCategoryModal = forwardRef<AddCategoryModalRef, AddCategoryModal
     const [selectedColor, setSelectedColor] = useState(DEFAULT_COLOR);
     const [hexInput, setHexInput] = useState(DEFAULT_COLOR);
 
-    const { colors } = useThemeColors();
+    const { colors, isDark } = useThemeColors();
     const { t } = useTranslation();
     const modalBackgroundColor = colors.surface;
 
@@ -154,6 +154,7 @@ export const AddCategoryModal = forwardRef<AddCategoryModalRef, AddCategoryModal
             onChangeText={setName}
             placeholder="Ex: Streaming"
             placeholderTextColor={colors.textMuted}
+            keyboardAppearance={isDark ? 'dark' : 'light'}
             style={{ backgroundColor: colors.surfaceSecondary, color: colors.text, borderColor: colors.border }}
             className="rounded-xl px-4 py-3 mb-6 border"
             onSubmitEditing={() => Keyboard.dismiss()}
@@ -177,6 +178,7 @@ export const AddCategoryModal = forwardRef<AddCategoryModalRef, AddCategoryModal
             autoCapitalize="characters"
             autoCorrect={false}
             maxLength={7}
+            keyboardAppearance={isDark ? 'dark' : 'light'}
             style={{ backgroundColor: colors.surfaceSecondary, color: colors.text, borderColor: colors.border }}
             className="rounded-xl px-4 py-3 mb-6 border"
             onSubmitEditing={() => Keyboard.dismiss()}

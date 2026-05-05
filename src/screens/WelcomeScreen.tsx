@@ -14,7 +14,7 @@ export function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
   const [saving, setSaving] = useState(false);
-  const { colors } = useThemeColors();
+  const { colors, isDark } = useThemeColors();
   const { t } = useTranslation();
 
   const cleanUsername = username.trim().replace(/^@+/, '');
@@ -104,6 +104,7 @@ export function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
         onChangeText={setName}
         placeholder="John Doe"
         placeholderTextColor={colors.textMuted}
+        keyboardAppearance={isDark ? 'dark' : 'light'}
         style={{ backgroundColor: colors.surface, color: colors.text, borderColor: colors.border }}
         className="rounded-xl px-4 py-4 mb-5 border"
       />
@@ -126,6 +127,7 @@ export function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
           placeholderTextColor={colors.textMuted}
           autoCapitalize="none"
           autoCorrect={false}
+          keyboardAppearance={isDark ? 'dark' : 'light'}
           style={{ color: colors.text }}
           className="flex-1 px-4 py-4"
         />

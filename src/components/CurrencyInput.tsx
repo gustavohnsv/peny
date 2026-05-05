@@ -20,7 +20,7 @@ export function CurrencyInput({
   ...props 
 }: CurrencyInputProps) {
   const [digits, setDigits] = useState<string>('');
-  const { colors } = useThemeColors();
+  const { colors, isDark } = useThemeColors();
   const isHero = size === 'hero';
 
   useEffect(() => {
@@ -65,6 +65,7 @@ export function CurrencyInput({
         value={digits}
         onChangeText={handleChangeText}
         keyboardType="number-pad"
+        keyboardAppearance={isDark ? 'dark' : 'light'}
         className="absolute w-full h-full opacity-0"
         maxLength={12}
         caretHidden={true}

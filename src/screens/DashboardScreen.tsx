@@ -1,24 +1,26 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { Alert, View, Text, TouchableOpacity, Modal } from 'react-native';
-import { Menu, Plus, Settings, Tag, Trash2, XCircle } from 'lucide-react-native';
+import { BarChart3, Menu, PieChart, Plus, Settings, Tag, Trash2, XCircle } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useThemeColors } from '../hooks/useThemeColors';
 import { DonutChart } from '../components/DonutChart';
+import { TrendChart } from '../components/TrendChart';
 import { TransactionList } from '../components/TransactionList';
 import { AddCategoryModal, AddCategoryModalRef } from '../components/AddCategoryModal';
 import { RemoveCategoryModal, RemoveCategoryModalRef } from '../components/RemoveCategoryModal';
 import { SettingsModal, SettingsModalRef } from '../components/SettingsModal';
 import { BalanceCard } from '../components/BalanceCard';
 import { Language } from '../i18n';
-import { Transaction, Category } from '../hooks/useTransactions';
+import { Transaction, Category, ChartFilter } from '../hooks/useTransactions';
 import { UserProfile } from '../hooks/useUserProfile';
 import { getCurrencyByCode } from '../constants/currencies';
 
 interface DashboardScreenProps {
   transactions: Transaction[];
   categories: Category[];
-  chartData: any[];
-  totalExpenses: number;
+  getTotalExpenses: (filter: ChartFilter) => number;
+  getChartData: (isDark: boolean, filter: ChartFilter) => any[];
+  getTrendData: (filter: ChartFilter) => any[];
   userName?: string;
   userProfile: UserProfile;
   onNavigateToAdd: () => void;
@@ -27,6 +29,7 @@ interface DashboardScreenProps {
   onRemoveTransaction: (transactionId: string) => Promise<boolean>;
   onClearTransactions: () => Promise<boolean>;
   onResetAllData: () => Promise<boolean>;
+  onGenerateMockData: () => Promise<boolean>;
   language: Language;
   currency: string;
   theme: 'light' | 'dark' | 'system';
@@ -38,8 +41,9 @@ interface DashboardScreenProps {
 export function DashboardScreen({
   transactions,
   categories,
-  chartData,
-  totalExpenses,
+  getTotalExpenses,
+  getChartData,
+  getTrendData,
   userProfile,
   onNavigateToAdd,
   onAddCategory,
@@ -47,6 +51,7 @@ export function DashboardScreen({
   onRemoveTransaction,
   onClearTransactions,
   onResetAllData,
+  onGenerateMockData,
   language,
   currency,
   theme,
@@ -55,7 +60,9 @@ export function DashboardScreen({
   onChangeTheme
 }: DashboardScreenProps) {
   const [isMenuVisible, setIsMenuVisible] = useState(false);
-  const { colors } = useThemeColors();
+  const [chartFilter, setChartFilter] = useState<ChartFilter>('day');
+  const [chartType, setChartType] = useState<'donut' | 'bar'>('donut');
+  const { colors, isDark } = useThemeColors();
   const { t } = useTranslation();
 
   const addCategoryModalRef = useRef<AddCategoryModalRef>(null);
@@ -115,34 +122,102 @@ export function DashboardScreen({
     addCategoryModalRef.current?.dismiss();
   };
 
+  const chartData = useMemo(() => getChartData(isDark, chartFilter), [getChartData, isDark, chartFilter]);
+  const trendData = useMemo(() => getTrendData(chartFilter), [getTrendData, chartFilter]);
+  const totalExpenses = useMemo(() => getTotalExpenses(chartFilter), [getTotalExpenses, chartFilter]);
+
+  const FilterButton = ({ type, label }: { type: ChartFilter, label: string }) => {
+    const isSelected = chartFilter === type;
+    return (
+      <TouchableOpacity
+        onPress={() => setChartFilter(type)}
+        style={{ 
+          backgroundColor: isSelected ? colors.primary : 'transparent',
+          paddingHorizontal: 10,
+          paddingVertical: 4,
+          borderRadius: 10
+        }}
+      >
+        <Text style={{ 
+          color: isSelected ? '#ffffff' : colors.textMuted,
+          fontWeight: isSelected ? '600' : '500',
+          fontSize: 11
+        }}>
+          {label}
+        </Text>
+      </TouchableOpacity>
+    );
+  };
+
   return (
     <View className="flex-1 absolute w-full h-full pt-8">
-      <View className="flex-row justify-between items-center mb-2">
-        <View className="flex-1 mr-4">
-          <Text style={{ color: colors.text }} className="text-xl font-bold">{t('summary')}</Text>
-        </View>
-        <TouchableOpacity
-          onPress={() => setIsMenuVisible(true)}
-          style={{ backgroundColor: colors.surfaceSecondary }}
-          className="p-2 rounded-full"
+      <View className="flex-row items-center justify-between mb-8">
+        <TouchableOpacity 
+          className="flex-1" 
+          activeOpacity={1}
+          onLongPress={async () => {
+            const success = await onGenerateMockData();
+            if (success) {
+              Alert.alert('Mock Data', '20 transações aleatórias foram geradas com sucesso!');
+            }
+          }}
         >
-          <Menu color={colors.primary} size={20} />
+          <Text style={{ color: colors.text }} className="text-2xl font-bold">{t('summary')}</Text>
         </TouchableOpacity>
+        
+        <View className="flex-row bg-zinc-100 dark:bg-zinc-800 p-1 rounded-xl" style={{ backgroundColor: colors.surfaceSecondary }}>
+          <FilterButton type="day" label={t('filterDay')} />
+          <FilterButton type="month" label={t('filterMonth')} />
+          <FilterButton type="all" label={t('filterTotal')} />
+        </View>
+
+        <View className="flex-1 flex-row justify-end items-center">
+          <TouchableOpacity
+            onPress={() => setChartType(prev => prev === 'donut' ? 'bar' : 'donut')}
+            style={{ backgroundColor: colors.surfaceSecondary }}
+            className="p-2 rounded-full mr-2"
+          >
+            {chartType === 'donut' ? (
+              <BarChart3 color={colors.primary} size={20} />
+            ) : (
+              <PieChart color={colors.primary} size={20} />
+            )}
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => setIsMenuVisible(true)}
+            style={{ backgroundColor: colors.surfaceSecondary }}
+            className="p-2 rounded-full"
+          >
+            <Menu color={colors.primary} size={20} />
+          </TouchableOpacity>
+        </View>
       </View>
 
-      <BalanceCard 
-        total={totalExpenses} 
-        currency={currency} 
-        currencyLocale={getCurrencyByCode(currency).locale} 
-      />
+      {chartType === 'bar' && (
+        <BalanceCard 
+          total={totalExpenses} 
+          currency={currency} 
+          currencyLocale={getCurrencyByCode(currency).locale} 
+        />
+      )}
 
       {/* Chart View */}
-      <DonutChart 
-        data={chartData} 
-        total={totalExpenses} 
-        currency={currency}
-        currencyLocale={getCurrencyByCode(currency).locale}
-      />
+      {chartType === 'donut' ? (
+        <DonutChart 
+          data={chartData} 
+          total={totalExpenses} 
+          currency={currency}
+          currencyLocale={getCurrencyByCode(currency).locale}
+        />
+      ) : (
+        <TrendChart 
+          data={trendData}
+          filter={chartFilter}
+          currency={currency}
+          currencyLocale={getCurrencyByCode(currency).locale}
+        />
+      )}
 
       {/* List View */}
       <TransactionList 

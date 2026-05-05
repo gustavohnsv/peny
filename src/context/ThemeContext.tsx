@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { useColorScheme as useNativeColorScheme } from 'react-native';
-import { useColorScheme as useNWColorScheme } from 'nativewind';
+import { useColorScheme as useNativeColorScheme, Appearance } from 'react-native';
 import { Theme } from '../i18n';
 
 interface ThemeContextType {
@@ -19,8 +18,7 @@ export function ThemeProvider({
   children: React.ReactNode 
 }) {
   const [theme, setThemeState] = useState<Theme>(initialTheme);
-  const systemColorScheme = useNativeColorScheme();
-  const { setColorScheme } = useNWColorScheme();
+  const [systemColorScheme, setSystemColorScheme] = useState(Appearance.getColorScheme());
 
   const isDark = theme === 'system' 
     ? systemColorScheme === 'dark' 
@@ -31,9 +29,11 @@ export function ThemeProvider({
   }, [initialTheme]);
 
   useEffect(() => {
-    // Sync with NativeWind
-    setColorScheme(theme === 'system' ? systemColorScheme || 'light' : theme);
-  }, [theme, systemColorScheme, setColorScheme]);
+    const subscription = Appearance.addChangeListener(({ colorScheme }) => {
+      setSystemColorScheme(colorScheme);
+    });
+    return () => subscription.remove();
+  }, []);
 
   return (
     <ThemeContext.Provider value={{ theme, isDark, setTheme: setThemeState }}>

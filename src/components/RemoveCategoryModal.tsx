@@ -98,7 +98,7 @@ export const RemoveCategoryModal = forwardRef<RemoveCategoryModalRef, RemoveCate
 
           {categories.length === 0 && (
             <View className="py-8 items-center">
-              <Text className="text-zinc-500 dark:text-zinc-400 text-center">
+              <Text style={{ color: colors.textMuted }} className="text-center">
                 {t('noCategories')}
               </Text>
             </View>

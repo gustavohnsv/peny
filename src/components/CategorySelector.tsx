@@ -23,7 +23,7 @@ export function CategorySelector({
 
   return (
     <View className="my-4">
-      <Text className="text-zinc-500 dark:text-zinc-400 mb-2 font-medium">{t('category')}</Text>
+      <Text style={{ color: colors.textMuted }} className="mb-2 font-medium">{t('category')}</Text>
       
       <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row">
         {categories.map((cat) => {

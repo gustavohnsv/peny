@@ -70,7 +70,7 @@ export function AddScreen({
       <View className="items-center w-full">
         {/* Header Input */}
         <View className="mb-12 items-center">
-          <Text className="text-zinc-500 dark:text-zinc-400 font-semibold mb-8 text-3xl text-center">
+          <Text style={{ color: colors.textSecondary }} className="font-semibold mb-8 text-3xl text-center">
             {t('addExpenseQuestion')}
           </Text>
           <CurrencyInput 
@@ -104,9 +104,10 @@ export function AddScreen({
         activeOpacity={0.8}
         disabled={price <= 0 || !selectedCategoryId}
       >
-        <Text className={`font-semibold text-xl ${
-          price > 0 && selectedCategoryId ? 'text-white' : 'text-zinc-400 dark:text-zinc-500'
-        }`}>
+        <Text 
+          style={{ color: price > 0 && selectedCategoryId ? '#ffffff' : colors.textMuted }}
+          className="font-semibold text-xl"
+        >
           {t('save')}
         </Text>
       </TouchableOpacity>
@@ -116,7 +117,7 @@ export function AddScreen({
         onPress={onNavigateToDashboard}
         className="absolute bottom-12 self-center items-center p-2"
       >
-        <Text className="text-zinc-500 dark:text-zinc-400 font-medium text-base underline">
+        <Text style={{ color: colors.textMuted }} className="font-medium text-base underline">
           {t('viewExpenses')}
         </Text>
       </TouchableOpacity>

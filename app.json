@@ -7,15 +7,6 @@
     "icon": "./assets/adaptive-icon.png",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/splash-icon-dark.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#fafafa",
-      "dark": {
-        "image": "./assets/splash-icon-light.png",
-        "backgroundColor": "#121212"
-      }
-    },
     "ios": {
       "supportsTablet": true,
       "icon": {
@@ -35,6 +26,22 @@
     },
     "web": {
       "favicon": "./assets/adaptive-icon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon-dark.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#fafafa",
+          "dark": {
+            "image": "./assets/splash-icon-light.png",
+            "imageWidth": 180,
+            "backgroundColor": "#121212"
+          }
+        }
+      ]
+    ]
   }
 }
