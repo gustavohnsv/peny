@@ -93,9 +93,7 @@ export const AddCategoryModal = forwardRef<AddCategoryModalRef, AddCategoryModal
     useImperativeHandle(ref, () => ({
       present: () => {
         Keyboard.dismiss();
-        requestAnimationFrame(() => {
-          bottomSheetRef.current?.present();
-        });
+        bottomSheetRef.current?.present();
       },
       dismiss,
     }), [dismiss]);
@@ -137,7 +135,7 @@ export const AddCategoryModal = forwardRef<AddCategoryModalRef, AddCategoryModal
         enablePanDownToClose
         keyboardBehavior="interactive"
         keyboardBlurBehavior="restore"
-        handleIndicatorStyle={{ backgroundColor: '#a1a1aa', width: 44 }}
+        handleIndicatorStyle={{ backgroundColor: colors.textMuted, width: 44 }}
         backgroundStyle={{ backgroundColor: modalBackgroundColor }}
       >
         <BottomSheetView 

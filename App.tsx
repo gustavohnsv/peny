@@ -12,6 +12,7 @@ import {
   useColorScheme as useNativeColorScheme,
   Appearance
 } from 'react-native';
+import AnimatedReanimated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -37,20 +38,16 @@ import { PreferencesProvider, usePreferencesContext } from './src/context/Prefer
 type Screen = 'Add' | 'Dashboard';
 
 const FadeView = ({ children, className }: { children: React.ReactNode, className: string }) => {
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    Animated.timing(fadeAnim, {
-      toValue: 1,
-      duration: 300,
-      useNativeDriver: true,
-    }).start();
-  }, []);
-
   return (
-    <Animated.View style={{ opacity: fadeAnim, flex: 1 }} className={className}>
+    <AnimatedReanimated.View 
+      entering={FadeIn.duration(400)} 
+      exiting={FadeOut.duration(300)}
+      layout={LinearTransition}
+      className={className}
+      style={{ flex: 1 }}
+    >
       {children}
-    </Animated.View>
+    </AnimatedReanimated.View>
   );
 };
 
@@ -164,10 +161,11 @@ function AppContent({
     removeTransaction,
     clearTransactions,
     resetFinancialData,
-    getChartData, 
+    getChartData,
     getTotalExpenses,
     getTrendData,
-    generateMockData
+    generateMockData,
+    exportTransactions
   } = transactionProps;
 
   const { setLanguage, setCurrency, setTheme, resetPreferences } = preferenceActions;
@@ -227,7 +225,7 @@ function AppContent({
   }
 
   return (
-    <SafeAreaView style={{ flex: 1 }} className="px-6 pt-4">
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <KeyboardAvoidingView 
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         className="flex-1"
@@ -255,28 +253,29 @@ function AppContent({
             )}
 
             {activeScreen === 'Dashboard' && (
-              <FadeView className="absolute w-full h-full pt-8">
+              <FadeView className="flex-1">
                 <DashboardScreen 
-                  transactions={transactions}
-                  categories={categories}
-                  getChartData={getChartData}
-                  getTotalExpenses={getTotalExpenses}
-                  getTrendData={getTrendData}
-                  onGenerateMockData={generateMockData}
-                  userName={profile.name}
-                  userProfile={profile}
-                  onNavigateToAdd={() => setStack(prev => [...prev, 'Add'])}
-                  onAddCategory={addCategory}
-                  onRemoveCategory={removeCategory}
-                  onRemoveTransaction={removeTransaction}
-                  onClearTransactions={clearTransactions}
+                  onRemoveTransaction={transactionProps.removeTransaction}
+                  onAddCategory={transactionProps.addCategory}
+                  onRemoveCategory={transactionProps.removeCategory}
+                  onClearTransactions={transactionProps.clearTransactions}
                   onResetAllData={resetAllData}
+                  onGenerateMockData={transactionProps.generateMockData}
+                  onExportData={() => transactionProps.exportTransactions(getCurrencyByCode(preferences.currency).symbol)}
+                  transactions={transactionProps.transactions}
+                  categories={transactionProps.categories}
+                  userProfile={profile}
+                  userName={profile.name}
                   language={preferences.language}
                   currency={preferences.currency}
                   theme={preferences.theme}
                   onChangeLanguage={setLanguage}
                   onChangeCurrency={setCurrency}
                   onChangeTheme={setTheme}
+                  getChartData={transactionProps.getChartData}
+                  getTotalExpenses={transactionProps.getTotalExpenses}
+                  getTrendData={transactionProps.getTrendData}
+                  onNavigateToAdd={() => setStack(prev => [...prev, 'Add'])}
                 />
               </FadeView>
             )}

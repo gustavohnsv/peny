@@ -7,6 +7,7 @@ export interface UserProfile {
   name: string;
   username: string;
   joinedAt: string;
+  usageReason?: string;
 }
 
 export function useUserProfile() {

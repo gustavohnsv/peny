@@ -41,9 +41,7 @@ export const SettingsModal = forwardRef<SettingsModalRef, SettingsModalProps>(
 
     useImperativeHandle(ref, () => ({
       present: () => {
-        requestAnimationFrame(() => {
-          bottomSheetRef.current?.present();
-        });
+        bottomSheetRef.current?.present();
       },
       dismiss: () => {
         bottomSheetRef.current?.dismiss();
@@ -155,9 +153,7 @@ export const SettingsModal = forwardRef<SettingsModalRef, SettingsModalProps>(
           >
             <TouchableOpacity
               onPress={() => {
-                requestAnimationFrame(() => {
-                  languageModalRef.current?.present();
-                });
+                languageModalRef.current?.present();
               }}
               style={{ borderBottomColor: colors.border }}
               className="flex-row items-center px-4 py-4 border-b"
@@ -177,9 +173,7 @@ export const SettingsModal = forwardRef<SettingsModalRef, SettingsModalProps>(
 
             <TouchableOpacity
               onPress={() => {
-                requestAnimationFrame(() => {
-                  currencyModalRef.current?.present();
-                });
+                currencyModalRef.current?.present();
               }}
               style={{ borderBottomColor: colors.border }}
               className="flex-row items-center px-4 py-4 border-b"
@@ -201,9 +195,7 @@ export const SettingsModal = forwardRef<SettingsModalRef, SettingsModalProps>(
             
             <TouchableOpacity
               onPress={() => {
-                requestAnimationFrame(() => {
-                  themeModalRef.current?.present();
-                });
+                themeModalRef.current?.present();
               }}
               className="flex-row items-center px-4 py-4"
             >

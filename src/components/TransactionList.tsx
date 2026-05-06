@@ -1,5 +1,5 @@
 import React, { useMemo, memo } from 'react';
-import { SectionList, Text, View } from 'react-native';
+import { FlatList, Text, View, Platform } from 'react-native';
 import { Swipeable } from 'react-native-gesture-handler';
 import { Trash2 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
@@ -18,18 +18,16 @@ interface TransactionListProps {
 
 const TransactionItem = memo(({ 
   item, 
-  category, 
+  categoryColor, 
+  categoryName, 
   colors, 
-  t, 
   timeStr, 
-  currency, 
-  currencyLocale, 
+  formattedPrice, 
   onRemoveTransaction 
 }: any) => {
   const renderRightActions = () => (
     <View className="bg-red-500 w-20 items-center justify-center border-b border-red-600">
       <Trash2 color="#ffffff" size={22} />
-      <Text className="text-white text-xs font-semibold mt-1">{t('delete')}</Text>
     </View>
   );
 
@@ -41,22 +39,26 @@ const TransactionItem = memo(({
       onSwipeableOpen={() => onRemoveTransaction(item.id)}
     >
       <View 
-        style={{ backgroundColor: colors.background, borderBottomColor: colors.border }}
-        className="flex-row items-center justify-between py-4 border-b"
+        style={{ 
+          backgroundColor: colors.background, 
+          borderBottomColor: colors.border,
+          height: 72 // Fixed height for getItemLayout
+        }}
+        className="flex-row items-center justify-between px-4 border-b"
       >
         <View className="flex-row items-center flex-1 mr-3">
           <View
             className="w-10 h-10 rounded-full items-center justify-center mr-3"
-            style={{ backgroundColor: `${category?.color || '#a1a1aa'}20` }}
+            style={{ backgroundColor: `${categoryColor}20` }}
           >
             <View
               className="w-3 h-3 rounded-full"
-              style={{ backgroundColor: category?.color || '#a1a1aa' }}
+              style={{ backgroundColor: categoryColor }}
             />
           </View>
           <View className="flex-1">
             <Text style={{ color: colors.text }} className="font-medium text-base">
-              {category?.name || t('unknownCategory')}
+              {categoryName}
             </Text>
             <Text style={{ color: colors.textMuted }} className="text-xs mt-1">
               {timeStr}
@@ -64,7 +66,7 @@ const TransactionItem = memo(({
           </View>
         </View>
         <Text style={{ color: colors.text }} className="font-semibold text-base">
-          - {formatCurrency(item.price, currency, currencyLocale)}
+          {formattedPrice}
         </Text>
       </View>
     </Swipeable>
@@ -117,35 +119,77 @@ export function TransactionList({
       new Date(b.date).getTime() - new Date(a.date).getTime()
     );
 
+    const categoryMap = new Map(categories.map(c => [c.id, c]));
+
     return sorted.reduce((acc: any[], transaction) => {
       const title = getSectionTitle(transaction.date);
-      const existingSection = acc.find(section => section.title === title);
-      if (existingSection) {
-        existingSection.data.push(transaction);
-      } else {
-        acc.push({ title, data: [transaction] });
+      let section = acc.find(s => s.title === title);
+      
+      if (!section) {
+        section = { title, data: [] };
+        acc.push(section);
       }
+
+      const category = categoryMap.get(transaction.category);
+      const enrichedItem = {
+        ...transaction,
+        categoryName: category?.name || t('unknownCategory'),
+        categoryColor: category?.color || '#a1a1aa',
+        formattedPrice: `- ${formatCurrency(transaction.price, currency, currencyLocale)}`,
+        timeStr: formatTime(transaction.date, locale)
+      };
+
+      section.data.push(enrichedItem);
       return acc;
     }, []);
-  }, [transactions, locale, t]);
+  }, [transactions, categories, locale, t, currency, currencyLocale]);
 
-  const renderItem = ({ item }: { item: Transaction }) => {
-    const category = getCategory(item.category);
-    const timeStr = formatTime(item.date, locale);
+  const flattenedData = useMemo(() => {
+    const data: any[] = [];
+    groupedTransactions.forEach(section => {
+      data.push({ isHeader: true, title: section.title, id: `header-${section.title}` });
+      section.data.forEach(item => {
+        data.push({ isHeader: false, ...item });
+      });
+    });
+    return data;
+  }, [groupedTransactions]);
+
+  const renderItem = React.useCallback(({ item }: { item: any }) => {
+    if (item.isHeader) {
+      return (
+        <View style={{ backgroundColor: colors.background, height: 48 }} className="pt-6 pb-2 px-4">
+          <Text style={{ color: colors.textMuted }} className="text-xs font-bold uppercase tracking-widest">
+            {item.title}
+          </Text>
+        </View>
+      );
+    }
 
     return (
       <TransactionItem 
         item={item}
-        category={category}
+        categoryColor={item.categoryColor}
+        categoryName={item.categoryName}
         colors={colors}
-        t={t}
-        timeStr={timeStr}
-        currency={currency}
-        currencyLocale={currencyLocale}
+        timeStr={item.timeStr}
+        formattedPrice={item.formattedPrice}
         onRemoveTransaction={onRemoveTransaction}
       />
     );
-  };
+  }, [colors, onRemoveTransaction]);
+
+  const getItemLayout = React.useCallback((data: any, index: number) => {
+    let offset = 0;
+    for (let i = 0; i < index; i++) {
+      offset += data[i].isHeader ? 48 : 72;
+    }
+    return {
+      length: data[index].isHeader ? 48 : 72,
+      offset: offset,
+      index,
+    };
+  }, []);
 
   if (transactions.length === 0) {
     return (
@@ -157,23 +201,18 @@ export function TransactionList({
 
   return (
     <View className="flex-1 mt-4">
-      <SectionList
-        sections={groupedTransactions}
+      <FlatList
+        data={flattenedData}
         keyExtractor={item => item.id}
         renderItem={renderItem}
-        renderSectionHeader={({ section: { title } }) => (
-          <View style={{ backgroundColor: colors.background }} className="pt-6 pb-2">
-            <Text style={{ color: colors.textMuted }} className="text-xs font-bold uppercase tracking-widest">
-              {title}
-            </Text>
-          </View>
-        )}
+        getItemLayout={getItemLayout}
         showsVerticalScrollIndicator={false}
-        stickySectionHeadersEnabled={false}
-        initialNumToRender={10}
+        initialNumToRender={20}
         maxToRenderPerBatch={10}
-        windowSize={5}
-        removeClippedSubviews={true}
+        windowSize={10}
+        updateCellsBatchingPeriod={50}
+        decelerationRate={0.85}
+        removeClippedSubviews={Platform.OS === 'android'}
       />
     </View>
   );

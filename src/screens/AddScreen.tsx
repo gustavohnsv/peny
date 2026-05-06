@@ -58,7 +58,7 @@ export function AddScreen({
   };
 
   return (
-    <View className="flex-1 justify-center relative w-full h-full">
+    <View className="flex-1 justify-center relative w-full h-full px-6 pt-4">
       {userName && (
         <View className="absolute top-8 left-0 right-0 items-center">
           <Text style={{ color: colors.text }} className="text-xl font-semibold text-center">
@@ -76,7 +76,7 @@ export function AddScreen({
           <CurrencyInput 
             value={price}
             onChangeValue={setPrice}
-            autoFocus={true}
+            autoFocus={false}
             size="hero"
             currencySymbol={getCurrencyByCode(currency).symbol}
             locale={currencyLocale}

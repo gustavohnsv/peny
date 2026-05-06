@@ -1,5 +1,5 @@
 import React, { forwardRef, useCallback, useImperativeHandle, useMemo, useRef } from 'react';
-import { Alert, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Text, TouchableOpacity, View, Pressable } from 'react-native';
 import {
   BottomSheetBackdrop,
   BottomSheetModal,
@@ -24,15 +24,13 @@ interface RemoveCategoryModalProps {
 export const RemoveCategoryModal = forwardRef<RemoveCategoryModalRef, RemoveCategoryModalProps>(
   ({ categories, transactions, onRemoveCategory }, ref) => {
     const bottomSheetRef = useRef<BottomSheetModal>(null);
-    const { colors } = useThemeColors();
+    const { colors, isDark } = useThemeColors();
     const { t } = useTranslation();
     const modalBackgroundColor = colors.surface;
 
     useImperativeHandle(ref, () => ({
       present: () => {
-        requestAnimationFrame(() => {
-          bottomSheetRef.current?.present();
-        });
+        bottomSheetRef.current?.present();
       },
       dismiss: () => {
         bottomSheetRef.current?.dismiss();
@@ -85,7 +83,7 @@ export const RemoveCategoryModal = forwardRef<RemoveCategoryModalRef, RemoveCate
         backgroundStyle={{ backgroundColor: modalBackgroundColor }}
       >
         <BottomSheetScrollView 
-          style={{ backgroundColor: colors.background }}
+          style={{ backgroundColor: modalBackgroundColor }}
           className="flex-1 px-6 pt-2"
           contentContainerStyle={{ paddingBottom: 40 }}
         >
@@ -112,7 +110,7 @@ export const RemoveCategoryModal = forwardRef<RemoveCategoryModalRef, RemoveCate
                 key={category.id}
                 onPress={() => handlePressCategory(category)}
                 style={{ borderBottomColor: colors.border }}
-                className="flex-row items-center py-4 border-b"
+                className="flex-row items-center py-4 border-b active:bg-zinc-100 dark:active:bg-zinc-800"
               >
                 <View className="w-10 h-10 rounded-full items-center justify-center mr-3" style={{ backgroundColor: category.color }}>
                   <Trash2 color="#ffffff" size={18} />

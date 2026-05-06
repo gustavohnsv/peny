@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as FileSystem from 'expo-file-system/legacy';
+import * as Sharing from 'expo-sharing';
 import { COLORS, CATEGORY_PALETTE, useThemeColors } from './useThemeColors';
 
 export interface Transaction {
@@ -344,6 +346,50 @@ export function useTransactions() {
     }
   };
 
+  const exportTransactions = async (currencySymbol: string = 'R$') => {
+    try {
+      if (transactions.length === 0) {
+        return { success: false, error: 'noTransactions' };
+      }
+
+      // 1. Create CSV header
+      let csvContent = 'Date,Category,Amount\n';
+
+      // 2. Add transaction rows
+      transactions.forEach(t => {
+        const date = new Date(t.date).toLocaleDateString('pt-BR');
+        const category = categories.find(c => c.id === t.category)?.name || 'Outros';
+        const amount = t.price.toFixed(2);
+        
+        // Handle commas or quotes if needed (simple implementation for now)
+        csvContent += `${date},${category},${currencySymbol} ${amount}\n`;
+      });
+
+      // 3. Create a temporary file
+      const fileName = `peny_export_${new Date().getTime()}.csv`;
+      const fileUri = FileSystem.cacheDirectory + fileName;
+
+      await FileSystem.writeAsStringAsync(fileUri, csvContent, {
+        encoding: FileSystem.EncodingType.UTF8,
+      });
+
+      // 4. Share the file
+      if (await Sharing.isAvailableAsync()) {
+        await Sharing.shareAsync(fileUri, {
+          mimeType: 'text/csv',
+          dialogTitle: 'Exportar Gastos',
+          UTI: 'public.comma-separated-values-text',
+        });
+        return { success: true };
+      } else {
+        return { success: false, error: 'sharingNotAvailable' };
+      }
+    } catch (e) {
+      console.error('Failed to export transactions', e);
+      return { success: false, error: 'exportError' };
+    }
+  };
+
   return {
     transactions,
     categories,
@@ -358,5 +404,6 @@ export function useTransactions() {
     getTotalExpenses,
     getTrendData,
     generateMockData,
+    exportTransactions,
   };
 }

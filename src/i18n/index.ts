@@ -81,6 +81,7 @@ export const resources = {
       sunday: 'Domingo',
       welcomeProfileHelp: 'Essas informações ficam salvas neste dispositivo.',
       welcomeProfileTitle: 'Como podemos te chamar?',
+      exportData: 'Exportar dados',
     },
   },
   en: {
@@ -159,6 +160,7 @@ export const resources = {
       sunday: 'Sunday',
       welcomeProfileHelp: 'This information is saved on this device.',
       welcomeProfileTitle: 'What should we call you?',
+      exportData: 'Export data',
     },
   },
   es: {
@@ -237,6 +239,7 @@ export const resources = {
       sunday: 'Domingo',
       welcomeProfileHelp: 'Esta información queda guardada en este dispositivo.',
       welcomeProfileTitle: '¿Cómo podemos llamarte?',
+      exportData: 'Exportar datos',
     },
   },
 } as const;
