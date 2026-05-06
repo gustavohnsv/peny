@@ -2,13 +2,15 @@ import { useState, useEffect, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
-import { COLORS, CATEGORY_PALETTE, useThemeColors } from './useThemeColors';
+import * as DocumentPicker from 'expo-document-picker';
+import { useTranslation } from 'react-i18next';
+import { COLORS, CATEGORY_PALETTE } from './useThemeColors';
 
 export interface Transaction {
   id: string;
   price: number;
   category: string;
-  date: string; // ISO String
+  date: string;
 }
 
 export interface Category {
@@ -29,6 +31,7 @@ const DEFAULT_CATEGORIES: Category[] = [
 ];
 
 export function useTransactions() {
+  const { t } = useTranslation();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -39,371 +42,300 @@ export function useTransactions() {
 
   const loadData = async () => {
     try {
-      const storedTransactions = await AsyncStorage.getItem(TRANSACTIONS_KEY);
-      const storedCategories = await AsyncStorage.getItem(CATEGORIES_KEY);
-
-      if (storedTransactions) setTransactions(JSON.parse(storedTransactions));
-      
-      if (storedCategories) {
-        setCategories(JSON.parse(storedCategories));
+      const storedT = await AsyncStorage.getItem(TRANSACTIONS_KEY);
+      const storedC = await AsyncStorage.getItem(CATEGORIES_KEY);
+      if (storedT) setTransactions(JSON.parse(storedT));
+      if (storedC) {
+        setCategories(JSON.parse(storedC));
       } else {
         setCategories(DEFAULT_CATEGORIES);
-        await AsyncStorage.setItem(CATEGORIES_KEY, JSON.stringify(DEFAULT_CATEGORIES));
+        AsyncStorage.setItem(CATEGORIES_KEY, JSON.stringify(DEFAULT_CATEGORIES));
       }
     } catch (e) {
-      console.error('Failed to load data', e);
+      console.error(e);
     } finally {
       setLoading(false);
     }
   };
 
-  const addTransaction = async (price: number, categoryId: string) => {
-    try {
-      const newTransaction: Transaction = {
-        id: Date.now().toString(),
-        price,
-        category: categoryId,
-        date: new Date().toISOString(),
-      };
-      
-      const newTransactions = [newTransaction, ...transactions];
-      setTransactions(newTransactions);
-      await AsyncStorage.setItem(TRANSACTIONS_KEY, JSON.stringify(newTransactions));
-    } catch (e) {
-      console.error('Failed to add transaction', e);
-    }
-  };
+  const addTransaction = useCallback(async (price: number, categoryId: string) => {
+    const newTx: Transaction = {
+      id: Date.now().toString(),
+      price,
+      category: categoryId,
+      date: new Date().toISOString(),
+    };
+    setTransactions(prev => {
+      const next = [newTx, ...prev];
+      AsyncStorage.setItem(TRANSACTIONS_KEY, JSON.stringify(next));
+      return next;
+    });
+  }, []);
 
-  const addCategory = async (name: string, customColor: string) => {
-    try {
-      const newCategory: Category = {
-        id: Date.now().toString(),
-        name,
-        color: customColor,
-      };
-      
-      const newCategories = [...categories, newCategory];
-      setCategories(newCategories);
-      await AsyncStorage.setItem(CATEGORIES_KEY, JSON.stringify(newCategories));
-      return newCategory.id;
-    } catch (e) {
-      console.error('Failed to add category', e);
-      return null;
-    }
-  };
+  const removeTransaction = useCallback(async (id: string) => {
+    setTransactions(prev => {
+      const next = prev.filter(t => t.id !== id);
+      AsyncStorage.setItem(TRANSACTIONS_KEY, JSON.stringify(next));
+      return next;
+    });
+    return true;
+  }, []);
 
-  const removeCategory = async (categoryId: string) => {
-    try {
-      const newCategories = categories.filter(category => category.id !== categoryId);
-      const newTransactions = transactions.filter(transaction => transaction.category !== categoryId);
+  const addCategory = useCallback(async (name: string, color: string) => {
+    const newCat: Category = { id: Date.now().toString(), name, color };
+    setCategories(prev => {
+      const next = [...prev, newCat];
+      AsyncStorage.setItem(CATEGORIES_KEY, JSON.stringify(next));
+      return next;
+    });
+    return newCat.id;
+  }, []);
 
-      setCategories(newCategories);
-      setTransactions(newTransactions);
+  const removeCategory = useCallback(async (id: string) => {
+    setCategories(prev => {
+      const next = prev.filter(c => c.id !== id);
+      AsyncStorage.setItem(CATEGORIES_KEY, JSON.stringify(next));
+      return next;
+    });
+    setTransactions(prev => {
+      const next = prev.filter(t => t.category !== id);
+      AsyncStorage.setItem(TRANSACTIONS_KEY, JSON.stringify(next));
+      return next;
+    });
+    return true;
+  }, []);
 
-      await Promise.all([
-        AsyncStorage.setItem(CATEGORIES_KEY, JSON.stringify(newCategories)),
-        AsyncStorage.setItem(TRANSACTIONS_KEY, JSON.stringify(newTransactions)),
-      ]);
+  const clearTransactions = useCallback(async () => {
+    setTransactions([]);
+    AsyncStorage.setItem(TRANSACTIONS_KEY, JSON.stringify([]));
+    return true;
+  }, []);
 
-      return true;
-    } catch (e) {
-      console.error('Failed to remove category', e);
-      return false;
-    }
-  };
+  const resetFinancialData = useCallback(async () => {
+    setTransactions([]);
+    setCategories(DEFAULT_CATEGORIES);
+    AsyncStorage.removeItem(TRANSACTIONS_KEY);
+    AsyncStorage.setItem(CATEGORIES_KEY, JSON.stringify(DEFAULT_CATEGORIES));
+    return true;
+  }, []);
 
-  const removeTransaction = async (transactionId: string) => {
-    try {
-      const newTransactions = transactions.filter(transaction => transaction.id !== transactionId);
-
-      setTransactions(newTransactions);
-      await AsyncStorage.setItem(TRANSACTIONS_KEY, JSON.stringify(newTransactions));
-
-      return true;
-    } catch (e) {
-      console.error('Failed to remove transaction', e);
-      return false;
-    }
-  };
-
-  const clearTransactions = async () => {
-    try {
-      setTransactions([]);
-      await AsyncStorage.setItem(TRANSACTIONS_KEY, JSON.stringify([]));
-      return true;
-    } catch (e) {
-      console.error('Failed to clear transactions', e);
-      return false;
-    }
-  };
-
-  const resetFinancialData = async () => {
-    try {
-      setTransactions([]);
-      setCategories(DEFAULT_CATEGORIES);
-
-      await Promise.all([
-        AsyncStorage.removeItem(TRANSACTIONS_KEY),
-        AsyncStorage.setItem(CATEGORIES_KEY, JSON.stringify(DEFAULT_CATEGORIES)),
-      ]);
-
-      return true;
-    } catch (e) {
-      console.error('Failed to reset financial data', e);
-      return false;
-    }
-  };
-
-  // Helper function to get data formatted for Gifted Charts Donut
   const getChartData = useCallback((isDark: boolean, filter: ChartFilter = 'all') => {
     const now = new Date();
     const today = now.toDateString();
-    const currentMonth = now.getMonth();
-    const currentYear = now.getFullYear();
+    const m = now.getMonth();
+    const y = now.getFullYear();
 
-    const filteredTransactions = transactions.filter(t => {
+    const filtered = transactions.filter(t => {
       const d = new Date(t.date);
       if (filter === 'day') return d.toDateString() === today;
-      if (filter === 'month') return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
+      if (filter === 'month') return d.getMonth() === m && d.getFullYear() === y;
       return true;
     });
 
     const totals: Record<string, number> = {};
-    
-    filteredTransactions.forEach(t => {
-      totals[t.category] = (totals[t.category] || 0) + t.price;
-    });
+    filtered.forEach(t => { totals[t.category] = (totals[t.category] || 0) + t.price; });
 
-    const unsortedData = Object.entries(totals).map(([categoryId, value]) => {
-      const category = categories.find(c => c.id === categoryId);
+    const data = Object.entries(totals).map(([id, value]) => {
+      const cat = categories.find(c => c.id === id);
       return {
-        value,
-        color: category?.color || (isDark ? COLORS.chartOthers.dark : COLORS.chartOthers.light),
-        text: category?.name || 'Desconhecido',
+        id, value,
+        color: cat?.color || (isDark ? COLORS.chartOthers.dark : COLORS.chartOthers.light),
+        text: cat?.name || 'Outros',
       };
-    });
+    }).sort((a, b) => b.value - a.value);
 
-    // Sort by value descending
-    unsortedData.sort((a, b) => b.value - a.value);
-
-    // Only group into "Outros" if there are more than 6 categories
-    if (unsortedData.length > 6) {
-      const top6 = unsortedData.slice(0, 6);
-      const others = unsortedData.slice(6);
-      const othersValue = others.reduce((sum, item) => sum + item.value, 0);
-      
-      top6.push({
-        value: othersValue,
-        color: isDark ? COLORS.chartOthers.dark : COLORS.chartOthers.light,
-        text: 'Outros',
-      });
-      return top6;
+    if (data.length > 6) {
+      const top = data.slice(0, 6);
+      const othersVal = data.slice(6).reduce((s, v) => s + v.value, 0);
+      top.push({ id: 'others', value: othersVal, color: isDark ? COLORS.chartOthers.dark : COLORS.chartOthers.light, text: 'Outros' });
+      return top;
     }
-
-    return unsortedData;
+    return data;
   }, [transactions, categories]);
 
   const getTotalExpenses = useCallback((filter: ChartFilter = 'all') => {
     const now = new Date();
     const today = now.toDateString();
-    const currentMonth = now.getMonth();
-    const currentYear = now.getFullYear();
-
-    return transactions.reduce((sum, t) => {
+    const m = now.getMonth();
+    const y = now.getFullYear();
+    return transactions.reduce((s, t) => {
       const d = new Date(t.date);
-      let match = true;
-      if (filter === 'day') match = d.toDateString() === today;
-      else if (filter === 'month') match = d.getMonth() === currentMonth && d.getFullYear() === currentYear;
-      
-      return match ? sum + t.price : sum;
+      const match = filter === 'day' ? d.toDateString() === today : filter === 'month' ? d.getMonth() === m && d.getFullYear() === y : true;
+      return match ? s + t.price : s;
     }, 0);
   }, [transactions]);
 
   const getTrendData = useCallback((filter: ChartFilter = 'month') => {
     const now = new Date();
-    const currentYear = now.getFullYear();
-    
+    const y = now.getFullYear();
     if (filter === 'month') {
-      const currentMonth = now.getMonth();
-      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-      const dailyTotals = Array.from({ length: daysInMonth }, (_, i) => ({
-        value: 0,
-        label: (i + 1).toString(),
-      }));
-
+      const m = now.getMonth();
+      const days = new Date(y, m + 1, 0).getDate();
+      const res = Array.from({ length: days }, (_, i) => ({ value: 0, label: (i + 1).toString() }));
       transactions.forEach(t => {
         const d = new Date(t.date);
-        if (d.getMonth() === currentMonth && d.getFullYear() === currentYear) {
-          const day = d.getDate();
-          dailyTotals[day - 1].value += t.price;
-        }
+        if (d.getMonth() === m && d.getFullYear() === y) res[d.getDate() - 1].value += t.price;
       });
-      return dailyTotals;
+      return res;
     }
-
     if (filter === 'all') {
-      const monthlyTotals = Array.from({ length: 12 }, (_, i) => {
-        const date = new Date(currentYear, i, 1);
-        return {
-          value: 0,
-          label: date.toLocaleDateString(undefined, { month: 'short' }).toUpperCase().replace('.', ''),
-        };
-      });
-
+      const res = Array.from({ length: 12 }, (_, i) => ({ value: 0, label: new Date(y, i, 1).toLocaleDateString(undefined, { month: 'short' }).toUpperCase() }));
       transactions.forEach(t => {
         const d = new Date(t.date);
-        if (d.getFullYear() === currentYear) {
-          const month = d.getMonth();
-          monthlyTotals[month].value += t.price;
-        }
+        if (d.getFullYear() === y) res[d.getMonth()].value += t.price;
       });
-      return monthlyTotals;
+      return res;
     }
-
-    // Default (day/week): Last 7 days
-    const last7Days = Array.from({ length: 7 }, (_, i) => {
-      const d = new Date();
-      d.setDate(now.getDate() - (6 - i));
-      return {
-        dateStr: d.toDateString(),
-        label: d.toLocaleDateString(undefined, { weekday: 'short' }).toUpperCase().replace('.', ''),
-        value: 0,
-      };
+    const res = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(); d.setDate(now.getDate() - (6 - i));
+      return { dateStr: d.toDateString(), label: d.toLocaleDateString(undefined, { weekday: 'short' }).toUpperCase(), value: 0 };
     });
-
     transactions.forEach(t => {
       const d = new Date(t.date).toDateString();
-      const dayIndex = last7Days.findIndex(item => item.dateStr === d);
-      if (dayIndex !== -1) {
-        last7Days[dayIndex].value += t.price;
-      }
+      const idx = res.findIndex(item => item.dateStr === d);
+      if (idx !== -1) res[idx].value += t.price;
     });
-
-    return last7Days.map(({ label, value }) => ({ label, value }));
+    return res.map(({ label, value }) => ({ label, value }));
   }, [transactions]);
 
   const generateMockData = async () => {
-    try {
-      // 1. Define Premium Mock Categories
-      const mockCategories: Category[] = [
-        { id: 'cat_1', name: 'Alimentação', color: '#FF6B6B' },
-        { id: 'cat_2', name: 'Transporte', color: '#4DABF7' },
-        { id: 'cat_3', name: 'Assinaturas', color: '#BE4BDB' },
-        { id: 'cat_4', name: 'Saúde', color: '#51CF66' },
-        { id: 'cat_5', name: 'Lazer', color: '#FAB005' },
-        { id: 'cat_6', name: 'Compras', color: '#FF922B' },
-        { id: 'cat_7', name: 'Moradia', color: '#22B8CF' },
-        { id: 'cat_8', name: 'Investimentos', color: '#20C997' },
-      ];
-
-      // 2. Update state and storage for categories
-      setCategories(mockCategories);
-      await AsyncStorage.setItem(CATEGORIES_KEY, JSON.stringify(mockCategories));
-
-      // 3. Generate 150 transactions over 12 months
-      const mockTransactions: Transaction[] = [];
-      const now = new Date();
-      
-      // Guaranteed transactions for TODAY
-      for (let i = 0; i < 5; i++) {
-        const randomPrice = Math.floor(Math.random() * 150) + 10;
-        const randomCategory = mockCategories[Math.floor(Math.random() * mockCategories.length)].id;
-        mockTransactions.push({
-          id: `mock-today-${Date.now()}-${i}`,
-          price: randomPrice,
-          category: randomCategory,
-          date: now.toISOString(),
-        });
-      }
-
-      // Random history
-      for (let i = 0; i < 145; i++) {
-        const randomDaysAgo = Math.floor(Math.random() * 365) + 1; // At least 1 day ago
-        const randomDate = new Date(now);
-        randomDate.setDate(now.getDate() - randomDaysAgo);
-        
-        // Random price between 10 and 600
-        const randomPrice = Math.floor(Math.random() * 590) + 10;
-        const randomCategory = mockCategories[Math.floor(Math.random() * mockCategories.length)].id;
-        
-        mockTransactions.push({
-          id: `mock-${Date.now()}-${i}`,
-          price: randomPrice,
-          category: randomCategory,
-          date: randomDate.toISOString(),
-        });
-      }
-
-      // Sort newest first
-      mockTransactions.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-
-      setTransactions(mockTransactions);
-      await AsyncStorage.setItem(TRANSACTIONS_KEY, JSON.stringify(mockTransactions));
-      return true;
-    } catch (e) {
-      console.error('Failed to generate mock data', e);
-      return false;
+    const mockCats = [
+      { id: 'cat_1', name: 'Alimentação', color: '#FF6B6B' },
+      { id: 'cat_2', name: 'Transporte', color: '#4DABF7' },
+      { id: 'cat_3', name: 'Assinaturas', color: '#BE4BDB' },
+      { id: 'cat_4', name: 'Saúde', color: '#51CF66' },
+      { id: 'cat_5', name: 'Lazer', color: '#FAB005' },
+    ];
+    const mockTx: Transaction[] = [];
+    const now = new Date();
+    for (let i = 0; i < 60; i++) {
+      const d = new Date(now); d.setDate(now.getDate() - Math.floor(Math.random() * 30));
+      mockTx.push({ id: `m-${i}-${Date.now()}`, price: Math.floor(Math.random() * 200) + 10, category: mockCats[Math.floor(Math.random() * mockCats.length)].id, date: d.toISOString() });
     }
+    mockTx.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    setCategories(mockCats); setTransactions(mockTx);
+    AsyncStorage.setItem(CATEGORIES_KEY, JSON.stringify(mockCats));
+    AsyncStorage.setItem(TRANSACTIONS_KEY, JSON.stringify(mockTx));
+    return true;
   };
 
-  const exportTransactions = async (currencySymbol: string = 'R$') => {
+  const exportTransactions = async (symbol: string = 'R$') => {
+    if (transactions.length === 0) return { success: false, error: 'noTransactions' };
+    let csv = 'Date,Category,Amount\n';
+    transactions.forEach(tx => {
+      const cat = categories.find(c => c.id === tx.category)?.name || t('others');
+      // Usar formato ISO para data na exportação para garantir compatibilidade total na importação
+      csv += `${tx.date},${cat},${tx.price.toFixed(2)}\n`;
+    });
+
     try {
-      if (transactions.length === 0) {
-        return { success: false, error: 'noTransactions' };
-      }
-
-      // 1. Create CSV header
-      let csvContent = 'Date,Category,Amount\n';
-
-      // 2. Add transaction rows
-      transactions.forEach(t => {
-        const date = new Date(t.date).toLocaleDateString('pt-BR');
-        const category = categories.find(c => c.id === t.category)?.name || 'Outros';
-        const amount = t.price.toFixed(2);
-        
-        // Handle commas or quotes if needed (simple implementation for now)
-        csvContent += `${date},${category},${currencySymbol} ${amount}\n`;
-      });
-
-      // 3. Create a temporary file
-      const fileName = `peny_export_${new Date().getTime()}.csv`;
-      const fileUri = FileSystem.cacheDirectory + fileName;
-
-      await FileSystem.writeAsStringAsync(fileUri, csvContent, {
-        encoding: FileSystem.EncodingType.UTF8,
-      });
-
-      // 4. Share the file
+      const fileName = `peny_gastos_${Date.now()}.csv`;
+      const fileUri = (FileSystem.documentDirectory || FileSystem.cacheDirectory) + fileName;
+      await FileSystem.writeAsStringAsync(fileUri, csv, { encoding: FileSystem.EncodingType.UTF8 });
       if (await Sharing.isAvailableAsync()) {
         await Sharing.shareAsync(fileUri, {
           mimeType: 'text/csv',
-          dialogTitle: 'Exportar Gastos',
+          dialogTitle: t('exportData'),
           UTI: 'public.comma-separated-values-text',
         });
         return { success: true };
-      } else {
-        return { success: false, error: 'sharingNotAvailable' };
       }
-    } catch (e) {
-      console.error('Failed to export transactions', e);
-      return { success: false, error: 'exportError' };
+      return { success: false, error: 'sharingNotAvailable' };
+    } catch (e: any) {
+      return { success: false, error: 'saveError', detail: e?.message || String(e) };
+    }
+  };
+
+  const importTransactions = async () => {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({ 
+        type: ['text/csv', 'text/comma-separated-values', 'application/csv', 'text/plain', '*/*'],
+        copyToCacheDirectory: true
+      });
+      if (result.canceled) return { success: false, error: 'canceled' };
+
+      const fileUri = result.assets[0].uri;
+      const content = await FileSystem.readAsStringAsync(fileUri);
+      const lines = content.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+      
+      if (lines.length < 2) return { success: false, error: 'noValidData' };
+
+      // Validar cabeçalho rigorosamente
+      const header = lines[0].split(',');
+      if (header.length !== 3 || header[0] !== 'Date' || header[1] !== 'Category' || header[2] !== 'Amount') {
+        return { success: false, error: 'invalidFormat' };
+      }
+
+      const newTransactions: Transaction[] = [];
+      const updatedCategories = [...categories];
+
+      // Iniciar do 1 para pular o cabeçalho
+      for (let i = 1; i < lines.length; i++) {
+        const line = lines[i];
+        const parts = line.split(',');
+        if (parts.length !== 3) continue;
+
+        const [dateStr, catName, amountStr] = parts;
+
+        // Tentar parsear como ISO ou como DD/MM/YYYY (fallback)
+        let date = new Date(dateStr);
+        if (isNaN(date.getTime())) {
+          const dParts = dateStr.split('/');
+          if (dParts.length === 3) {
+            const [day, month, year] = dParts.map(Number);
+            date = new Date(year, month - 1, day);
+          }
+        }
+
+        // Se a data ainda for inválida, pular linha
+        if (isNaN(date.getTime())) continue;
+        
+        // Find or create category
+        let cat = updatedCategories.find(c => c.name.toLowerCase() === catName.toLowerCase());
+        if (!cat) {
+          cat = {
+            id: `cat_import_${Date.now()}_${i}`,
+            name: catName,
+            color: CATEGORY_PALETTE[updatedCategories.length % CATEGORY_PALETTE.length]
+          };
+          updatedCategories.push(cat);
+        }
+
+        // Parse Amount
+        const price = parseFloat(amountStr.replace(/[^\d.]/g, '')) || 0;
+        if (price <= 0) continue;
+
+        newTransactions.push({
+          id: `tx_import_${Date.now()}_${i}`,
+          price,
+          category: cat.id,
+          date: date.toISOString()
+        });
+      }
+
+      if (newTransactions.length > 0) {
+        const finalTransactions = [...transactions, ...newTransactions].sort(
+          (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+        );
+        
+        setCategories(updatedCategories);
+        setTransactions(finalTransactions);
+        
+        AsyncStorage.setItem(CATEGORIES_KEY, JSON.stringify(updatedCategories));
+        AsyncStorage.setItem(TRANSACTIONS_KEY, JSON.stringify(finalTransactions));
+        
+        return { success: true, count: newTransactions.length };
+      }
+      
+      return { success: false, error: 'noValidData' };
+    } catch (err) {
+      return { success: false, error: 'unknown' };
     }
   };
 
   return {
-    transactions,
-    categories,
-    loading,
-    addTransaction,
-    addCategory,
-    removeCategory,
-    removeTransaction,
-    clearTransactions,
-    resetFinancialData,
-    getChartData,
-    getTotalExpenses,
-    getTrendData,
-    generateMockData,
-    exportTransactions,
+    transactions, categories, loading, addTransaction, removeTransaction, addCategory,
+    removeCategory, clearTransactions, resetFinancialData, getChartData, getTotalExpenses, 
+    getTrendData, generateMockData, exportTransactions, importTransactions
   };
 }

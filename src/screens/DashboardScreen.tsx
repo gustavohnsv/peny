@@ -1,6 +1,6 @@
 import React, { useState, useRef, useMemo, memo } from 'react';
-import { Alert, View, Text, TouchableOpacity, Modal, Pressable } from 'react-native';
-import Animated, { FadeIn, FadeOut, FadeInUp, FadeInDown, SlideInRight, ZoomIn, useAnimatedStyle, withSpring, withTiming } from 'react-native-reanimated';
+import { View, Text, TouchableOpacity, Modal, Pressable, Platform, StyleSheet } from 'react-native';
+import Animated, { FadeIn, FadeOut, FadeInUp, FadeInDown, SlideInRight, ZoomIn, useAnimatedStyle, withSpring, withTiming, LinearTransition } from 'react-native-reanimated';
 import { BarChart3, Menu, PieChart, Plus, Settings, Tag, Trash2, XCircle, Download } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useThemeColors } from '../hooks/useThemeColors';
@@ -15,6 +15,7 @@ import { Language } from '../i18n';
 import { Transaction, Category, ChartFilter } from '../hooks/useTransactions';
 import { UserProfile } from '../hooks/useUserProfile';
 import { getCurrencyByCode } from '../constants/currencies';
+import { useDialog } from '../hooks/useDialog';
 
 interface DashboardScreenProps {
   transactions: Transaction[];
@@ -32,6 +33,7 @@ interface DashboardScreenProps {
   onResetAllData: () => Promise<boolean>;
   onGenerateMockData: () => Promise<boolean>;
   onExportData: () => Promise<{ success: boolean; error?: string }>;
+  onImportData: () => Promise<{ success: boolean; error?: string; count?: number }>;
   language: Language;
   currency: string;
   theme: 'light' | 'dark' | 'system';
@@ -55,6 +57,7 @@ export function DashboardScreen({
   onResetAllData,
   onGenerateMockData,
   onExportData,
+  onImportData,
   language,
   currency,
   theme,
@@ -67,6 +70,7 @@ export function DashboardScreen({
   const [chartType, setChartType] = useState<'donut' | 'bar'>('donut');
   const { colors, isDark } = useThemeColors();
   const { t } = useTranslation();
+  const { showDialog } = useDialog();
 
   const addCategoryModalRef = useRef<AddCategoryModalRef>(null);
   const removeCategoryModalRef = useRef<RemoveCategoryModalRef>(null);
@@ -79,7 +83,6 @@ export function DashboardScreen({
 
   const handleAddCategoryClick = () => {
     setIsMenuVisible(false);
-
     setTimeout(() => {
       addCategoryModalRef.current?.present();
     }, 0);
@@ -87,7 +90,6 @@ export function DashboardScreen({
 
   const handleRemoveCategoryClick = () => {
     setIsMenuVisible(false);
-
     setTimeout(() => {
       removeCategoryModalRef.current?.present();
     }, 0);
@@ -95,12 +97,11 @@ export function DashboardScreen({
 
   const handleClearTransactionsClick = () => {
     setIsMenuVisible(false);
-
-    Alert.alert(
-      t('clearExpensesConfirmTitle'),
-      t('clearExpensesConfirmBody'),
-      [
-        { text: t('cancel'), style: 'cancel' },
+    showDialog({
+      title: t('clearExpensesConfirmTitle'),
+      message: t('clearExpensesConfirmBody'),
+      buttons: [
+        { text: t('cancel'), style: 'secondary' },
         {
           text: t('delete'),
           style: 'destructive',
@@ -109,20 +110,37 @@ export function DashboardScreen({
           },
         },
       ]
-    );
+    });
   };
   
-  const handleExportClick = async () => {
+  const handleExportData = async () => {
     setIsMenuVisible(false);
-    const result = await onExportData();
-    if (!result.success && result.error === 'noTransactions') {
-      Alert.alert(t('appName'), t('noTransactions'));
+    try {
+      const result = await onExportData();
+      if (!result.success && result.error === 'noTransactions') {
+        showDialog({ title: t('appName'), message: t('noTransactions') });
+      } else if (!result.success && result.error === 'saveError') {
+        showDialog({ title: t('error'), message: (result as any).detail || t('exportError') });
+      } else if (!result.success && result.error === 'sharingNotAvailable') {
+        showDialog({ title: t('error'), message: t('exportError') });
+      }
+    } catch (e) {
+      showDialog({ title: t('error'), message: t('exportError') });
+    }
+  };
+
+  const handleImportData = async () => {
+    setIsMenuVisible(false);
+    const result = await onImportData();
+    if (result.success) {
+      showDialog({ title: t('appName'), message: t('importSuccess', { count: result.count }) });
+    } else if (result.error !== 'canceled') {
+      showDialog({ title: t('error'), message: t('importError') });
     }
   };
   
   const handleSettingsClick = () => {
     setIsMenuVisible(false);
-    // Reduced timeout for instant feeling
     setTimeout(() => {
       settingsModalRef.current?.present();
     }, 0);
@@ -169,7 +187,7 @@ export function DashboardScreen({
             onLongPress={async () => {
               const success = await onGenerateMockData();
               if (success) {
-                Alert.alert('Mock Data', '20 transações aleatórias foram geradas com sucesso!');
+                showDialog({ title: t('mockDataTitle'), message: t('mockDataGenerated') });
               }
             }}
             className="flex-row p-1 rounded-3xl self-start" 
@@ -187,11 +205,17 @@ export function DashboardScreen({
             style={{ backgroundColor: colors.surfaceSecondary }}
             className="p-3 rounded-full mr-3"
           >
-            {chartType === 'donut' ? (
-              <BarChart3 color={colors.primary} size={24} />
-            ) : (
-              <PieChart color={colors.primary} size={24} />
-            )}
+            <Animated.View 
+              key={`icon-${chartType}`}
+              entering={FadeIn.duration(200)}
+              exiting={FadeOut.duration(200)}
+            >
+              {chartType === 'donut' ? (
+                <BarChart3 color={colors.primary} size={24} />
+              ) : (
+                <PieChart color={colors.primary} size={24} />
+              )}
+            </Animated.View>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -205,7 +229,11 @@ export function DashboardScreen({
       </View>
 
       {chartType === 'bar' && (
-        <Animated.View entering={FadeInDown.delay(100).duration(500)}>
+        <Animated.View 
+          entering={FadeInDown.duration(400)} 
+          exiting={FadeOut.duration(300)}
+          layout={LinearTransition}
+        >
           <BalanceCard 
             total={totalExpenses} 
             currency={currency} 
@@ -214,10 +242,11 @@ export function DashboardScreen({
         </Animated.View>
       )}
 
-      {/* Chart View */}
       <Animated.View 
         key={`chart-${chartType}-${chartFilter}`}
-        entering={FadeIn.duration(600)}
+        entering={FadeIn.duration(400).springify()}
+        exiting={FadeOut.duration(300)}
+        layout={LinearTransition}
         className="mb-4"
       >
         {chartType === 'donut' ? (
@@ -237,7 +266,6 @@ export function DashboardScreen({
         )}
       </Animated.View>
 
-      {/* List View */}
       <Animated.View 
         entering={FadeInUp.delay(300).duration(600)} 
         className="flex-1"
@@ -251,7 +279,6 @@ export function DashboardScreen({
         />
       </Animated.View>
 
-      {/* Custom Reanimated Menu */}
       {isMenuVisible && (
         <View className="absolute inset-0 z-50">
           <Pressable 
@@ -272,7 +299,12 @@ export function DashboardScreen({
               backgroundColor: colors.surface, 
               borderColor: colors.border,
               top: 75,
-              right: 16
+              right: 16,
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 12 },
+              shadowOpacity: 0.4,
+              shadowRadius: 16,
+              elevation: 12,
             }}
             className="absolute rounded-2xl shadow-2xl border overflow-hidden w-56"
           >
@@ -323,12 +355,23 @@ export function DashboardScreen({
             <TouchableOpacity
               style={{ borderBottomColor: colors.border }}
               className="flex-row items-center px-4 py-3.5 border-b"
-              onPress={handleExportClick}
+              onPress={handleExportData}
             >
               <View className="w-8 items-center">
                 <Download color={colors.textSecondary} size={18} />
               </View>
               <Text style={{ color: colors.text }} className="font-medium ml-1 text-[15px]">{t('exportData')}</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={{ borderBottomColor: colors.border }}
+              className="flex-row items-center px-4 py-3.5 border-b"
+              onPress={handleImportData}
+            >
+              <View className="w-8 items-center">
+                <Download color={colors.textSecondary} size={18} style={{ transform: [{ rotate: '180deg' }] }} />
+              </View>
+              <Text style={{ color: colors.text }} className="font-medium ml-1 text-[15px]">{t('importData')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -344,7 +387,6 @@ export function DashboardScreen({
         </View>
       )}
 
-      {/* Category Modal */}
       <AddCategoryModal
         ref={addCategoryModalRef}
         onSave={handleNewCategory}

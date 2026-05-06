@@ -31,9 +31,11 @@ import { DashboardScreen } from './src/screens/DashboardScreen';
 import { WelcomeScreen } from './src/screens/WelcomeScreen';
 import { getCurrencyByCode } from './src/constants/currencies';
 import { useThemeColors } from './src/hooks/useThemeColors';
+import { CustomDialog } from './src/components/CustomDialog';
 
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { PreferencesProvider, usePreferencesContext } from './src/context/PreferencesContext';
+import { DialogProvider } from './src/context/DialogContext';
 
 type Screen = 'Add' | 'Dashboard';
 
@@ -79,7 +81,10 @@ function AppBoot() {
 
   return (
     <ThemeProvider initialTheme={initialTheme}>
-      <AppShell preferencesLoading={preferencesLoading} />
+      <DialogProvider>
+        <AppShell preferencesLoading={preferencesLoading} />
+        <CustomDialog />
+      </DialogProvider>
     </ThemeProvider>
   );
 }
@@ -262,6 +267,8 @@ function AppContent({
                   onResetAllData={resetAllData}
                   onGenerateMockData={transactionProps.generateMockData}
                   onExportData={() => transactionProps.exportTransactions(getCurrencyByCode(preferences.currency).symbol)}
+                  onImportData={transactionProps.importTransactions}
+                  onNavigateToAdd={() => setStack(prev => [...prev, 'Add'])}
                   transactions={transactionProps.transactions}
                   categories={transactionProps.categories}
                   userProfile={profile}
@@ -275,7 +282,6 @@ function AppContent({
                   getChartData={transactionProps.getChartData}
                   getTotalExpenses={transactionProps.getTotalExpenses}
                   getTrendData={transactionProps.getTrendData}
-                  onNavigateToAdd={() => setStack(prev => [...prev, 'Add'])}
                 />
               </FadeView>
             )}

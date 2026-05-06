@@ -1,5 +1,5 @@
 import React, { forwardRef, useCallback, useImperativeHandle, useMemo, useRef } from 'react';
-import { Alert, Text, TouchableOpacity, View, Pressable } from 'react-native';
+import { Text, TouchableOpacity, View, Pressable } from 'react-native';
 import {
   BottomSheetBackdrop,
   BottomSheetModal,
@@ -9,6 +9,7 @@ import { Trash2 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useThemeColors } from '../hooks/useThemeColors';
 import { Category, Transaction } from '../hooks/useTransactions';
+import { useDialog } from '../hooks/useDialog';
 
 export interface RemoveCategoryModalRef {
   present: () => void;
@@ -26,6 +27,7 @@ export const RemoveCategoryModal = forwardRef<RemoveCategoryModalRef, RemoveCate
     const bottomSheetRef = useRef<BottomSheetModal>(null);
     const { colors, isDark } = useThemeColors();
     const { t } = useTranslation();
+    const { showDialog } = useDialog();
     const modalBackgroundColor = colors.surface;
 
     useImperativeHandle(ref, () => ({
@@ -54,11 +56,11 @@ export const RemoveCategoryModal = forwardRef<RemoveCategoryModalRef, RemoveCate
       const relatedExpenses = transactions.filter(transaction => transaction.category === category.id).length;
       const expenseText = t('expenseCount', { count: relatedExpenses });
 
-      Alert.alert(
-        t('removeCategoryConfirmTitle'),
-        t('removeCategoryConfirmBody', { name: category.name, expenses: expenseText }),
-        [
-          { text: t('cancel'), style: 'cancel' },
+      showDialog({
+        title: t('removeCategoryConfirmTitle'),
+        message: t('removeCategoryConfirmBody', { name: category.name, expenses: expenseText }),
+        buttons: [
+          { text: t('cancel'), style: 'secondary' },
           {
             text: t('remove'),
             style: 'destructive',
@@ -70,7 +72,7 @@ export const RemoveCategoryModal = forwardRef<RemoveCategoryModalRef, RemoveCate
             },
           },
         ]
-      );
+      });
     };
 
     return (
@@ -110,7 +112,7 @@ export const RemoveCategoryModal = forwardRef<RemoveCategoryModalRef, RemoveCate
                 key={category.id}
                 onPress={() => handlePressCategory(category)}
                 style={{ borderBottomColor: colors.border }}
-                className="flex-row items-center py-4 border-b active:bg-zinc-100 dark:active:bg-zinc-800"
+                className="flex-row items-center py-4 border-b active:opacity-70"
               >
                 <View className="w-10 h-10 rounded-full items-center justify-center mr-3" style={{ backgroundColor: category.color }}>
                   <Trash2 color="#ffffff" size={18} />

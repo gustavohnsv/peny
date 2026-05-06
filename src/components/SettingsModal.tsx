@@ -1,5 +1,5 @@
 import React, { forwardRef, useCallback, useImperativeHandle, useMemo, useRef } from 'react';
-import { Alert, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import {
   BottomSheetBackdrop,
   BottomSheetModal,
@@ -12,6 +12,7 @@ import { useThemeColors } from '../hooks/useThemeColors';
 import { Language, Theme, languageLocales, languageNames, themeNames, supportedLanguages, supportedThemes } from '../i18n';
 import { UserProfile } from '../hooks/useUserProfile';
 import { getCurrencyByCode, supportedCurrencies } from '../constants/currencies';
+import { useDialog } from '../hooks/useDialog';
 
 export interface SettingsModalRef {
   present: () => void;
@@ -37,6 +38,7 @@ export const SettingsModal = forwardRef<SettingsModalRef, SettingsModalProps>(
     const themeModalRef = useRef<BottomSheetModal>(null);
     const { colors, isDark } = useThemeColors();
     const { t } = useTranslation();
+    const { showDialog } = useDialog();
     const modalBackgroundColor = colors.surface;
 
     useImperativeHandle(ref, () => ({
@@ -68,11 +70,11 @@ export const SettingsModal = forwardRef<SettingsModalRef, SettingsModalProps>(
     });
 
     const handleResetPress = () => {
-      Alert.alert(
-        t('deleteAllDataTitle'),
-        t('deleteAllDataBody'),
-        [
-          { text: t('cancel'), style: 'cancel' },
+      showDialog({
+        title: t('deleteAllDataTitle'),
+        message: t('deleteAllDataBody'),
+        buttons: [
+          { text: t('cancel'), style: 'secondary' },
           {
             text: t('deleteEverything'),
             style: 'destructive',
@@ -84,7 +86,7 @@ export const SettingsModal = forwardRef<SettingsModalRef, SettingsModalProps>(
             },
           },
         ]
-      );
+      });
     };
 
     return (
@@ -217,7 +219,8 @@ export const SettingsModal = forwardRef<SettingsModalRef, SettingsModalProps>(
 
           <TouchableOpacity
             onPress={handleResetPress}
-            className="flex-row items-center justify-center bg-red-500 py-4 rounded-xl mt-auto"
+            style={{ backgroundColor: colors.destructive }}
+            className="flex-row items-center justify-center py-4 rounded-xl mt-auto"
             activeOpacity={0.85}
           >
             <Trash2 color="#ffffff" size={20} />

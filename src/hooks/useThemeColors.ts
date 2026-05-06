@@ -48,6 +48,10 @@ export const COLORS = {
     light: '#a1a1aa',
     dark: '#52525b',
   },
+  destructive: {
+    light: '#ef4444',
+    dark: '#f87171',
+  },
 };
 
 export function useThemeColors() {
@@ -63,6 +67,7 @@ export function useThemeColors() {
     textMuted: isDark ? COLORS.textMuted.dark : COLORS.textMuted.light,
     border: isDark ? COLORS.border.dark : COLORS.border.light,
     chartOthers: isDark ? COLORS.chartOthers.dark : COLORS.chartOthers.light,
+    destructive: isDark ? COLORS.destructive.dark : COLORS.destructive.light,
   };
 
   return {
