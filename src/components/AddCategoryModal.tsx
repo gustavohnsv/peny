@@ -27,7 +27,6 @@ interface AddCategoryModalProps {
 const DEFAULT_COLOR = '#10b981';
 const HEX_COLOR_REGEX = /^#[0-9a-fA-F]{6}$/;
 
-// Memoized Color Picker component to prevent re-renders when typing
 const MemoizedColorPicker = React.memo(({ selectedColor, onUpdateColor }: { selectedColor: string, onUpdateColor: (color: string) => void }) => {
   return (
     <View style={{ height: 220 }} className="mb-6">

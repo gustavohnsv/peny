@@ -68,7 +68,6 @@ export function AddScreen({
       )}
 
       <View className="items-center w-full">
-        {/* Header Input */}
         <View className="mb-12 items-center">
           <Text style={{ color: colors.textSecondary }} className="font-semibold mb-8 text-3xl text-center">
             {t('addExpenseQuestion')}
@@ -83,7 +82,6 @@ export function AddScreen({
           />
         </View>
 
-        {/* Categories */}
         <View className="w-full pl-2">
           <CategorySelector
             categories={categories}
@@ -94,7 +92,6 @@ export function AddScreen({
         </View>
       </View>
 
-      {/* Action Button */}
       <TouchableOpacity 
         onPress={handleSave}
         style={{ 
@@ -112,7 +109,6 @@ export function AddScreen({
         </Text>
       </TouchableOpacity>
 
-      {/* View Expenses Link */}
       <TouchableOpacity 
         onPress={onNavigateToDashboard}
         className="absolute bottom-12 self-center items-center p-2"

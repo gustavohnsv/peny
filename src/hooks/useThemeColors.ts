@@ -1,14 +1,14 @@
 import { useTheme } from '../context/ThemeContext';
 
 export const CATEGORY_PALETTE = [
-  '#059669', // emerald-600
-  '#10b981', // emerald-500
-  '#34d399', // emerald-400
-  '#16a34a', // green-600
-  '#22c55e', // green-500
-  '#4ade80', // green-400
-  '#14b8a6', // teal-500
-  '#2dd4bf', // teal-400
+  '#059669',
+  '#10b981',
+  '#34d399',
+  '#16a34a',
+  '#22c55e',
+  '#4ade80',
+  '#14b8a6',
+  '#2dd4bf',
 ];
 
 export const COLORS = {

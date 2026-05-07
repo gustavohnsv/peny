@@ -4,7 +4,7 @@ import { formatCurrencyInput } from '../utils/formatters';
 import { useThemeColors } from '../hooks/useThemeColors';
 
 interface CurrencyInputProps extends Omit<TextInputProps, 'value' | 'onChangeText'> {
-  value: number; // in float, e.g. 1.23
+  value: number;
   onChangeValue: (val: number) => void;
   currencySymbol?: string;
   locale?: string;

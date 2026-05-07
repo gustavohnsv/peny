@@ -61,7 +61,6 @@ export default function App() {
   );
 }
 
-// Reads preferences first, then provides the correct theme to the entire tree.
 function AppBoot() {
   const { preferences, loading: preferencesLoading } = usePreferencesContext();
   const [systemScheme, setSystemScheme] = useState(Appearance.getColorScheme());
@@ -73,8 +72,6 @@ function AppBoot() {
     return () => subscription.remove();
   }, []);
 
-  // While AsyncStorage is being read we don't know the user's theme preference yet.
-  // Use the device system color scheme so the background already matches the splash.
   const initialTheme = preferencesLoading
     ? (systemScheme === 'dark' ? 'dark' : 'light')
     : preferences.theme;
@@ -89,12 +86,9 @@ function AppBoot() {
   );
 }
 
-// Knows the correct colors because it lives inside ThemeProvider.
 function AppShell({ preferencesLoading }: { preferencesLoading: boolean }) {
   const { colors } = useThemeColors();
 
-  // Show a solid background that matches the theme while preferences/data load.
-  // This prevents any black flash and keeps the tone identical to the real UI.
   if (preferencesLoading) {
     return <View style={{ flex: 1, backgroundColor: colors.background }} />;
   }
@@ -110,7 +104,6 @@ function AppRoot() {
 
   const isInitializing = transactionsLoading || profileLoading || prefsLoading;
 
-  // Keep SystemUI background color in sync with theme colors
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(colors.background);
   }, [colors.background]);
@@ -205,8 +198,6 @@ function AppContent({
       joinedAt: new Date().toISOString(),
     };
     
-    // DEVELOPER SEED DATA BACKDOOR
-    // This section populates the app with mock data if the user enters specific dev names
     const isDevUser = 
       fullProfile.name === 'John Doe' || 
       fullProfile.username.toLowerCase() === '@johndoe';
@@ -214,7 +205,6 @@ function AppContent({
     if (isDevUser) {
       await generateMockData();
     }
-    // END DEVELOPER BACKDOOR
 
     const success = await saveProfile(fullProfile);
     if (success) {

@@ -36,7 +36,6 @@ export function BalanceCard({ total, currency, currencyLocale }: BalanceCardProp
         {formatCurrency(total, currency, currencyLocale)}
       </Text>
       
-      {/* This section can be expanded later with "This Month", "Last Month", etc. */}
     </View>
   );
 }

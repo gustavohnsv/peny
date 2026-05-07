@@ -224,7 +224,6 @@ export function useTransactions() {
     let csv = 'Date,Category,Amount\n';
     transactions.forEach(tx => {
       const cat = categories.find(c => c.id === tx.category)?.name || t('others');
-      // Usar formato ISO para data na exportação para garantir compatibilidade total na importação
       csv += `${tx.date},${cat},${tx.price.toFixed(2)}\n`;
     });
 
@@ -260,7 +259,6 @@ export function useTransactions() {
       
       if (lines.length < 2) return { success: false, error: 'noValidData' };
 
-      // Validar cabeçalho rigorosamente
       const header = lines[0].split(',');
       if (header.length !== 3 || header[0] !== 'Date' || header[1] !== 'Category' || header[2] !== 'Amount') {
         return { success: false, error: 'invalidFormat' };
@@ -269,7 +267,6 @@ export function useTransactions() {
       const newTransactions: Transaction[] = [];
       const updatedCategories = [...categories];
 
-      // Iniciar do 1 para pular o cabeçalho
       for (let i = 1; i < lines.length; i++) {
         const line = lines[i];
         const parts = line.split(',');
@@ -277,7 +274,6 @@ export function useTransactions() {
 
         const [dateStr, catName, amountStr] = parts;
 
-        // Tentar parsear como ISO ou como DD/MM/YYYY (fallback)
         let date = new Date(dateStr);
         if (isNaN(date.getTime())) {
           const dParts = dateStr.split('/');
@@ -287,10 +283,8 @@ export function useTransactions() {
           }
         }
 
-        // Se a data ainda for inválida, pular linha
         if (isNaN(date.getTime())) continue;
         
-        // Find or create category
         let cat = updatedCategories.find(c => c.name.toLowerCase() === catName.toLowerCase());
         if (!cat) {
           cat = {
@@ -301,7 +295,6 @@ export function useTransactions() {
           updatedCategories.push(cat);
         }
 
-        // Parse Amount
         const price = parseFloat(amountStr.replace(/[^\d.]/g, '')) || 0;
         if (price <= 0) continue;
 
