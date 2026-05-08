@@ -53,6 +53,7 @@ export function CategorySelector({
         })}
 
         <TouchableOpacity
+          testID="add-category-button"
           onPress={onOpenAddModal}
           style={{ backgroundColor: colors.surfaceSecondary }}
           className="w-10 h-10 rounded-full items-center justify-center mr-4"

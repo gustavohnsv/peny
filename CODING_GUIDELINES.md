@@ -25,11 +25,18 @@ Os commits devem seguir o padrão **Conventional Commits**, seguindo estas regra
   - detalhe da mudança 1 em inglês e minúsculo
   - detalhe da mudança 2 em inglês e minúsculo
   ```
+- **Fontes**: A mensagem de commit deve ser gerada obrigatoriamente com base no **diff real** do projeto (as mudanças de código detectadas) e não no histórico da conversa com o usuário, para garantir que reflita as alterações técnicas reais.
 - **Exemplos**:
   - `feat(onboarding): add user goal screen`
   - `fix(ui): resolve alignment issue on balance card`
 
-## 4. Como usar estas diretrizes
+## 4. Testes e Estabilidade
+- **Obrigatoriedade**: Toda funcionalidade nova, refatoração significativa ou correção de bug deve vir acompanhada de testes unitários ou de componente correspondentes.
+- **Localização**: Os testes devem ser colocados em pastas `__tests__` dentro do diretório do módulo correspondente (ex: `src/components/__tests__`).
+- **Fluxo de Trabalho**: Implementar funcionalidade -> Implementar testes -> Rodar suíte de testes -> Se houver erro, consertar -> Finalizar apenas quando 100% dos testes passarem.
+- **Padrão**: Usar `jest` e `@testing-library/react-native`.
+
+## 5. Como usar estas diretrizes
 - Ao iniciar uma nova tarefa complexa, peça para a IA ler este arquivo (`CODING_GUIDELINES.md`).
 - Se a IA começar a fazer muitas alterações de uma vez, relembre-a: "Siga o passo a passo do arquivo de diretrizes".
 - Use este arquivo para adicionar novas regras conforme o projeto crescer.
