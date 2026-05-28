@@ -13,7 +13,7 @@ interface AddScreenProps {
   userName?: string;
   currency: string;
   currencyLocale: string;
-  onAddTransaction: (price: number, categoryId: string) => void;
+  onAddTransaction: (price: number, categoryId: string, paymentMethod?: 'credit' | 'debit' | 'pix') => void;
   onAddCategory: (name: string, color: string) => Promise<string | null>;
   onNavigateToDashboard: () => void;
 }
@@ -29,6 +29,7 @@ export function AddScreen({
 }: AddScreenProps) {
   const [price, setPrice] = useState<number>(0);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<'credit' | 'debit' | 'pix'>('credit');
   const { colors, t } = { ...useThemeColors(), ...useTranslation() };
   
   const addCategoryModalRef = useRef<AddCategoryModalRef>(null);
@@ -44,7 +45,7 @@ export function AddScreen({
       return;
     }
 
-    onAddTransaction(price, selectedCategoryId);
+    onAddTransaction(price, selectedCategoryId, paymentMethod);
     
     setPrice(0);
     setSelectedCategoryId(null);
@@ -72,14 +73,43 @@ export function AddScreen({
           <Text style={{ color: colors.textSecondary }} className="font-semibold mb-8 text-3xl text-center">
             {t('addExpenseQuestion')}
           </Text>
-          <CurrencyInput 
-            value={price}
-            onChangeValue={setPrice}
-            autoFocus={false}
-            size="hero"
-            currencySymbol={getCurrencyByCode(currency).symbol}
-            locale={currencyLocale}
-          />
+          <View className="flex-row items-center justify-center">
+            <CurrencyInput 
+              value={price}
+              onChangeValue={setPrice}
+              autoFocus={false}
+              size="hero"
+              currencySymbol={getCurrencyByCode(currency).symbol}
+              locale={currencyLocale}
+            />
+            <TouchableOpacity 
+              onPress={() => {
+                const methods = ['credit', 'debit', 'pix'] as const;
+                const nextIdx = (methods.indexOf(paymentMethod) + 1) % methods.length;
+                setPaymentMethod(methods[nextIdx]);
+              }}
+              activeOpacity={0.7}
+              style={{
+                backgroundColor: colors.surfaceSecondary,
+                paddingHorizontal: 8,
+                paddingVertical: 4,
+                borderRadius: 8,
+                marginLeft: 12,
+              }}
+            >
+              <Text 
+                style={{ 
+                  color: colors.primary, 
+                  fontSize: 10, 
+                  fontWeight: '700',
+                  letterSpacing: 0.5
+                }}
+                className="uppercase"
+              >
+                {t(paymentMethod)}
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
         <View className="w-full pl-2">

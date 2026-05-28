@@ -66,6 +66,23 @@ describe('useTransactions', () => {
     );
   });
 
+  it('adds a transaction with a payment method correctly', async () => {
+    const { result } = renderHook(() => useTransactions());
+
+    await act(async () => {
+      await result.current.addTransaction(100, 'cat_1', 'pix');
+    });
+
+    expect(result.current.transactions.length).toBe(1);
+    expect(result.current.transactions[0].price).toBe(100);
+    expect(result.current.transactions[0].category).toBe('cat_1');
+    expect(result.current.transactions[0].paymentMethod).toBe('pix');
+    expect(AsyncStorage.setItem).toHaveBeenCalledWith(
+      '@peny_transactions',
+      expect.any(String)
+    );
+  });
+
   it('removes a transaction correctly', async () => {
     const mockTx = [{ id: 'tx_1', price: 50, category: 'cat_1', date: new Date().toISOString() }];
     (AsyncStorage.getItem as jest.Mock).mockImplementation((key) => {
@@ -179,7 +196,7 @@ describe('useTransactions', () => {
       const FileSystem = require('expo-file-system/legacy');
       const Sharing = require('expo-sharing');
       
-      const mockTx = [{ id: '1', price: 100, category: 'cat_1', date: '2023-01-01T12:00:00Z' }];
+      const mockTx = [{ id: '1', price: 100, category: 'cat_1', date: '2023-01-01T12:00:00Z', paymentMethod: 'pix' }];
       const mockCats = [{ id: 'cat_1', name: 'cat_1', color: '#000' }];
       (AsyncStorage.getItem as jest.Mock).mockImplementation((key) => {
         if (key === '@peny_transactions') return Promise.resolve(JSON.stringify(mockTx));
@@ -195,7 +212,7 @@ describe('useTransactions', () => {
       expect(exportResult.success).toBe(true);
       expect(FileSystem.writeAsStringAsync).toHaveBeenCalledWith(
         expect.stringContaining('.csv'),
-        expect.stringContaining('2023-01-01T12:00:00Z,cat_1,100.00'),
+        expect.stringContaining('2023-01-01T12:00:00Z,cat_1,100.00,pix'),
         expect.anything()
       );
       expect(Sharing.shareAsync).toHaveBeenCalled();
@@ -276,6 +293,28 @@ describe('useTransactions', () => {
 
       expect(result.current.transactions[0].price).toBe(100);
       expect(result.current.transactions[0].category).toContain('cat_import');
+    });
+
+    it('imports transactions from CSV with payment method correctly', async () => {
+      const DocumentPicker = require('expo-document-picker');
+      const FileSystem = require('expo-file-system/legacy');
+
+      const csvContent = 'Date,Category,Amount,PaymentMethod\n2023-01-01T12:00:00Z,Food,100.00,pix';
+      (DocumentPicker.getDocumentAsync as jest.Mock).mockResolvedValue({
+        canceled: false,
+        assets: [{ uri: 'test-uri' }]
+      });
+      (FileSystem.readAsStringAsync as jest.Mock).mockResolvedValue(csvContent);
+
+      const { result } = renderHook(() => useTransactions());
+      await act(async () => {});
+
+      await act(async () => {
+        await result.current.importTransactions();
+      });
+
+      expect(result.current.transactions[0].price).toBe(100);
+      expect(result.current.transactions[0].paymentMethod).toBe('pix');
     });
 
     it('imports with slash date format', async () => {

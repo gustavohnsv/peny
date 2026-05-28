@@ -11,6 +11,7 @@ export interface Transaction {
   price: number;
   category: string;
   date: string;
+  paymentMethod?: 'credit' | 'debit' | 'pix';
 }
 
 export interface Category {
@@ -58,12 +59,13 @@ export function useTransactions() {
     }
   };
 
-  const addTransaction = useCallback(async (price: number, categoryId: string) => {
+  const addTransaction = useCallback(async (price: number, categoryId: string, paymentMethod?: 'credit' | 'debit' | 'pix') => {
     const newTx: Transaction = {
       id: Date.now().toString(),
       price,
       category: categoryId,
       date: new Date().toISOString(),
+      paymentMethod,
     };
     setTransactions(prev => {
       const next = [newTx, ...prev];
@@ -208,9 +210,16 @@ export function useTransactions() {
     ];
     const mockTx: Transaction[] = [];
     const now = new Date();
+    const methods: ('credit' | 'debit' | 'pix')[] = ['credit', 'debit', 'pix'];
     for (let i = 0; i < 60; i++) {
       const d = new Date(now); d.setDate(now.getDate() - Math.floor(Math.random() * 30));
-      mockTx.push({ id: `m-${i}-${Date.now()}`, price: Math.floor(Math.random() * 200) + 10, category: mockCats[Math.floor(Math.random() * mockCats.length)].id, date: d.toISOString() });
+      mockTx.push({
+        id: `m-${i}-${Date.now()}`,
+        price: Math.floor(Math.random() * 200) + 10,
+        category: mockCats[Math.floor(Math.random() * mockCats.length)].id,
+        date: d.toISOString(),
+        paymentMethod: methods[Math.floor(Math.random() * methods.length)],
+      });
     }
     mockTx.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
     setCategories(mockCats); setTransactions(mockTx);
@@ -221,10 +230,10 @@ export function useTransactions() {
 
   const exportTransactions = async (symbol: string = 'R$') => {
     if (transactions.length === 0) return { success: false, error: 'noTransactions' };
-    let csv = 'Date,Category,Amount\n';
+    let csv = 'Date,Category,Amount,PaymentMethod\n';
     transactions.forEach(tx => {
       const cat = categories.find(c => c.id === tx.category)?.name || t('others');
-      csv += `${tx.date},${cat},${tx.price.toFixed(2)}\n`;
+      csv += `${tx.date},${cat},${tx.price.toFixed(2)},${tx.paymentMethod || ''}\n`;
     });
 
     try {
@@ -259,8 +268,13 @@ export function useTransactions() {
       
       if (lines.length < 2) return { success: false, error: 'noValidData' };
 
-      const header = lines[0].split(',');
-      if (header.length !== 3 || header[0] !== 'Date' || header[1] !== 'Category' || header[2] !== 'Amount') {
+      const header = lines[0].split(',').map(h => h.trim());
+      if (
+        (header.length !== 3 && header.length !== 4) ||
+        header[0] !== 'Date' ||
+        header[1] !== 'Category' ||
+        header[2] !== 'Amount'
+      ) {
         return { success: false, error: 'invalidFormat' };
       }
 
@@ -270,9 +284,9 @@ export function useTransactions() {
       for (let i = 1; i < lines.length; i++) {
         const line = lines[i];
         const parts = line.split(',');
-        if (parts.length !== 3) continue;
+        if (parts.length !== 3 && parts.length !== 4) continue;
 
-        const [dateStr, catName, amountStr] = parts;
+        const [dateStr, catName, amountStr, rawMethod] = parts;
 
         let date = new Date(dateStr);
         if (isNaN(date.getTime())) {
@@ -298,11 +312,14 @@ export function useTransactions() {
         const price = parseFloat(amountStr.replace(/[^\d.]/g, '')) || 0;
         if (price <= 0) continue;
 
+        const paymentMethod = (rawMethod === 'credit' || rawMethod === 'debit' || rawMethod === 'pix') ? rawMethod : undefined;
+
         newTransactions.push({
           id: `tx_import_${Date.now()}_${i}`,
           price,
           category: cat.id,
-          date: date.toISOString()
+          date: date.toISOString(),
+          paymentMethod
         });
       }
 

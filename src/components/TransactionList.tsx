@@ -156,13 +156,18 @@ export function TransactionList({
       }
 
       const cat = catMap.get(tx.category);
+      const formattedTime = formatTime(tx.date, locale);
+      const timeWithMethod = tx.paymentMethod 
+        ? `${formattedTime} • ${t(tx.paymentMethod)}`
+        : formattedTime;
+
       data.push({
         ...tx,
         isHeader: false,
         categoryName: cat?.name || t('unknownCategory'),
         categoryColor: cat?.color || '#ccc',
         formattedPrice: `- ${formatCurrency(tx.price, currency, currencyLocale)}`,
-        timeStr: formatTime(tx.date, locale)
+        timeStr: timeWithMethod
       });
       heightMap.push(currentOffset);
       currentOffset += ITEM_HEIGHT;

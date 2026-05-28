@@ -8,6 +8,10 @@ export const resources = {
   pt: {
     translation: {
       addCategory: 'Adicionar Categoria',
+      credit: 'Crédito',
+      debit: 'Débito',
+      pix: 'Pix',
+      paymentMethod: 'Forma de Pagamento',
       addExpense: 'Adicionar Gasto',
       addExpenseQuestion: 'Qual o valor do gasto?',
       addValidAmount: 'Por favor, insira um valor maior que zero.',
@@ -104,6 +108,10 @@ export const resources = {
   en: {
     translation: {
       addCategory: 'Add Category',
+      credit: 'Credit',
+      debit: 'Debit',
+      pix: 'Pix',
+      paymentMethod: 'Payment Method',
       addExpense: 'Add Expense',
       addExpenseQuestion: 'How much did you spend?',
       addValidAmount: 'Please enter an amount greater than zero.',
@@ -200,6 +208,10 @@ export const resources = {
   es: {
     translation: {
       addCategory: 'Agregar Categoría',
+      credit: 'Crédito',
+      debit: 'Débito',
+      pix: 'Pix',
+      paymentMethod: 'Forma de Pago',
       addExpense: 'Agregar Gasto',
       addExpenseQuestion: '¿Cuál foi el valor del gasto?',
       addValidAmount: 'Ingresa un valor mayor que cero.',
