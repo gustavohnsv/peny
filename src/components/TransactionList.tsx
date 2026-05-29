@@ -9,6 +9,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { Trash2 } from 'lucide-react-native';
+import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { useTranslation } from 'react-i18next';
 import { useThemeColors } from '../hooks/useThemeColors';
 import { Category, Transaction } from '../hooks/useTransactions';
@@ -52,6 +53,7 @@ const TransactionItem = memo(({
   item, 
   categoryColor, 
   categoryName, 
+  categoryIcon,
   colors, 
   timeStr, 
   formattedPrice, 
@@ -108,7 +110,7 @@ const TransactionItem = memo(({
         >
           <View className="flex-row items-center flex-1 mr-3">
             <View className="w-10 h-10 rounded-full items-center justify-center mr-3" style={{ backgroundColor: `${categoryColor}20` }}>
-              <View className="w-3 h-3 rounded-full" style={{ backgroundColor: categoryColor }} />
+              <FontAwesome6 name={categoryIcon || 'tag'} size={16} color={categoryColor} />
             </View>
             <View className="flex-1">
               <Text style={{ color: colors.text }} className="font-medium text-base" numberOfLines={1}>{categoryName}</Text>
@@ -166,6 +168,7 @@ export function TransactionList({
         isHeader: false,
         categoryName: cat?.name || t('unknownCategory'),
         categoryColor: cat?.color || '#ccc',
+        categoryIcon: cat?.icon || 'tag',
         formattedPrice: `- ${formatCurrency(tx.price, currency, currencyLocale)}`,
         timeStr: timeWithMethod
       });
@@ -185,6 +188,7 @@ export function TransactionList({
         item={item}
         categoryColor={item.categoryColor}
         categoryName={item.categoryName}
+        categoryIcon={item.categoryIcon}
         colors={colors}
         timeStr={item.timeStr}
         formattedPrice={item.formattedPrice}

@@ -1,7 +1,7 @@
 import React, { useState, useRef, useMemo, memo } from 'react';
 import { View, Text, TouchableOpacity, Modal, Pressable, Platform, StyleSheet } from 'react-native';
 import Animated, { FadeIn, FadeOut, FadeInUp, FadeInDown, SlideInRight, ZoomIn, useAnimatedStyle, withSpring, withTiming, LinearTransition } from 'react-native-reanimated';
-import { BarChart3, Menu, PieChart, Plus, Settings, Tag, Trash2, XCircle, Download } from 'lucide-react-native';
+import { BarChart3, Menu, PieChart, Plus, Settings, Tag, Trash2, XCircle, Download, Layers } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useThemeColors } from '../hooks/useThemeColors';
 import { DonutChart } from '../components/DonutChart';
@@ -26,7 +26,8 @@ interface DashboardScreenProps {
   userName?: string;
   userProfile: UserProfile;
   onNavigateToAdd: () => void;
-  onAddCategory: (name: string, color: string) => Promise<string | null>;
+  onAddCategory: (name: string, color: string, icon?: string) => Promise<string | null>;
+  onEditCategory: (id: string, name: string, color: string, icon?: string) => Promise<void>;
   onRemoveCategory: (categoryId: string) => Promise<boolean>;
   onRemoveTransaction: (transactionId: string) => Promise<boolean>;
   onClearTransactions: () => Promise<boolean>;
@@ -51,6 +52,7 @@ export function DashboardScreen({
   userProfile,
   onNavigateToAdd,
   onAddCategory,
+  onEditCategory,
   onRemoveCategory,
   onRemoveTransaction,
   onClearTransactions,
@@ -93,6 +95,13 @@ export function DashboardScreen({
     setTimeout(() => {
       removeCategoryModalRef.current?.present();
     }, 0);
+  };
+
+  const handleEditCategory = (category: Category) => {
+    removeCategoryModalRef.current?.dismiss();
+    setTimeout(() => {
+      addCategoryModalRef.current?.present(category);
+    }, 350);
   };
 
   const handleClearTransactionsClick = () => {
@@ -146,8 +155,12 @@ export function DashboardScreen({
     }, 0);
   };
 
-  const handleNewCategory = async (name: string, color: string) => {
-    await onAddCategory(name, color);
+  const handleNewCategory = async (name: string, color: string, icon?: string, id?: string) => {
+    if (id) {
+      await onEditCategory(id, name, color, icon);
+    } else {
+      await onAddCategory(name, color, icon);
+    }
     addCategoryModalRef.current?.dismiss();
   };
 
@@ -347,9 +360,9 @@ export function DashboardScreen({
               onPress={handleRemoveCategoryClick}
             >
               <View className="w-8 items-center">
-                <Trash2 color={colors.textSecondary} size={18} />
+                <Layers color={colors.textSecondary} size={18} />
               </View>
-              <Text style={{ color: colors.text }} className="font-medium ml-1 text-[15px]">{t('removeCategory')}</Text>
+              <Text style={{ color: colors.text }} className="font-medium ml-1 text-[15px]">{t('manageCategories')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -397,6 +410,7 @@ export function DashboardScreen({
         categories={categories}
         transactions={transactions}
         onRemoveCategory={onRemoveCategory}
+        onEditCategory={handleEditCategory}
       />
 
       <SettingsModal

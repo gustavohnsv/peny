@@ -14,14 +14,16 @@ import {
 import ColorPicker, { HueSlider, Panel1 } from 'reanimated-color-picker';
 import { useTranslation } from 'react-i18next';
 import { useThemeColors } from '../hooks/useThemeColors';
+import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
+import { IconPickerModal } from './IconPickerModal';
 
 export interface AddCategoryModalRef {
-  present: () => void;
+  present: (category?: Category) => void;
   dismiss: () => void;
 }
 
 interface AddCategoryModalProps {
-  onSave: (name: string, color: string) => void;
+  onSave: (name: string, color: string, icon?: string, id?: string) => void;
 }
 
 const DEFAULT_COLOR = '#10b981';
@@ -55,6 +57,9 @@ export const AddCategoryModal = forwardRef<AddCategoryModalRef, AddCategoryModal
     const [name, setName] = useState('');
     const [selectedColor, setSelectedColor] = useState(DEFAULT_COLOR);
     const [hexInput, setHexInput] = useState(DEFAULT_COLOR);
+    const [selectedIcon, setSelectedIcon] = useState('tag');
+    const [iconPickerVisible, setIconPickerVisible] = useState(false);
+    const [categoryToEdit, setCategoryToEdit] = useState<Category | null>(null);
 
     const { colors, isDark } = useThemeColors();
     const { t } = useTranslation();
@@ -71,6 +76,8 @@ export const AddCategoryModal = forwardRef<AddCategoryModalRef, AddCategoryModal
       Keyboard.dismiss();
       setName('');
       updateColor(DEFAULT_COLOR);
+      setSelectedIcon('tag');
+      setCategoryToEdit(null);
     }, [updateColor]);
 
     const handleHexChange = useCallback((value: string) => {
@@ -90,19 +97,31 @@ export const AddCategoryModal = forwardRef<AddCategoryModalRef, AddCategoryModal
     }, [resetForm]);
 
     useImperativeHandle(ref, () => ({
-      present: () => {
+      present: (category?: Category) => {
         Keyboard.dismiss();
+        if (category) {
+          setCategoryToEdit(category);
+          setName(category.name);
+          setSelectedColor(category.color);
+          setHexInput(category.color.toUpperCase());
+          setSelectedIcon(category.icon || 'tag');
+        } else {
+          setCategoryToEdit(null);
+          setName('');
+          updateColor(DEFAULT_COLOR);
+          setSelectedIcon('tag');
+        }
         bottomSheetRef.current?.present();
       },
       dismiss,
-    }), [dismiss]);
+    }), [dismiss, updateColor]);
 
     const handleSave = () => {
       const trimmedName = name.trim();
 
       if (!trimmedName) return;
 
-      onSave(trimmedName, selectedColor);
+      onSave(trimmedName, selectedColor, selectedIcon, categoryToEdit?.id);
       dismiss();
     };
 
@@ -142,20 +161,30 @@ export const AddCategoryModal = forwardRef<AddCategoryModalRef, AddCategoryModal
           className="flex-1 px-6 pt-2 pb-8"
         >
           <Text style={{ color: colors.text }} className="text-xl font-semibold mb-6">
-            {t('newCategory')}
+            {categoryToEdit ? t('editCategory') : t('newCategory')}
           </Text>
 
           <Text style={{ color: colors.textMuted }} className="font-medium mb-2">{t('name')}</Text>
-          <BottomSheetTextInput
-            value={name}
-            onChangeText={setName}
-            placeholder="Ex: Streaming"
-            placeholderTextColor={colors.textMuted}
-            keyboardAppearance={isDark ? 'dark' : 'light'}
-            style={{ backgroundColor: colors.surfaceSecondary, color: colors.text, borderColor: colors.border }}
-            className="rounded-xl px-4 py-3 mb-6 border"
-            onSubmitEditing={() => Keyboard.dismiss()}
-          />
+          <View className="flex-row items-center mb-6 gap-3">
+            <BottomSheetTextInput
+              value={name}
+              onChangeText={setName}
+              placeholder="Ex: Streaming"
+              placeholderTextColor={colors.textMuted}
+              keyboardAppearance={isDark ? 'dark' : 'light'}
+              style={{ backgroundColor: colors.surfaceSecondary, color: colors.text, borderColor: colors.border, height: 48 }}
+              className="flex-1 rounded-xl px-4 border"
+              onSubmitEditing={() => Keyboard.dismiss()}
+            />
+
+            <TouchableOpacity
+              onPress={() => setIconPickerVisible(true)}
+              style={{ backgroundColor: colors.surfaceSecondary, borderColor: colors.border, width: 48, height: 48 }}
+              className="rounded-xl border items-center justify-center"
+            >
+              <FontAwesome6 name={selectedIcon} size={20} color={selectedColor} />
+            </TouchableOpacity>
+          </View>
 
           <View className="flex-row items-center mb-2">
             <Text style={{ color: colors.textMuted }} className="font-medium">{t('color')}</Text>
@@ -202,6 +231,14 @@ export const AddCategoryModal = forwardRef<AddCategoryModalRef, AddCategoryModal
             </TouchableOpacity>
           </View>
         </BottomSheetView>
+
+        <IconPickerModal
+          visible={iconPickerVisible}
+          onClose={() => setIconPickerVisible(false)}
+          selectedIcon={selectedIcon}
+          selectedColor={selectedColor}
+          onSelectIcon={setSelectedIcon}
+        />
       </BottomSheetModal>
     );
   }

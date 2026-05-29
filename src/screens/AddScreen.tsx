@@ -14,7 +14,7 @@ interface AddScreenProps {
   currency: string;
   currencyLocale: string;
   onAddTransaction: (price: number, categoryId: string, paymentMethod?: 'credit' | 'debit' | 'pix') => void;
-  onAddCategory: (name: string, color: string) => Promise<string | null>;
+  onAddCategory: (name: string, color: string, icon?: string) => Promise<string | null>;
   onNavigateToDashboard: () => void;
 }
 
@@ -53,8 +53,8 @@ export function AddScreen({
     onNavigateToDashboard();
   };
 
-  const handleNewCategory = async (name: string, color: string) => {
-    const newId = await onAddCategory(name, color);
+  const handleNewCategory = async (name: string, color: string, icon?: string) => {
+    const newId = await onAddCategory(name, color, icon);
     if (newId) setSelectedCategoryId(newId);
   };
 

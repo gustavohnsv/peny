@@ -156,6 +156,7 @@ function AppContent({
     addTransaction, 
     addCategory, 
     removeCategory,
+    updateCategory,
     removeTransaction,
     clearTransactions,
     resetFinancialData,
@@ -252,6 +253,7 @@ function AppContent({
                 <DashboardScreen 
                   onRemoveTransaction={transactionProps.removeTransaction}
                   onAddCategory={transactionProps.addCategory}
+                  onEditCategory={transactionProps.updateCategory}
                   onRemoveCategory={transactionProps.removeCategory}
                   onClearTransactions={transactionProps.clearTransactions}
                   onResetAllData={resetAllData}

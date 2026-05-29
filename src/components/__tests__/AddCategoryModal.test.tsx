@@ -61,7 +61,7 @@ describe('AddCategoryModal', () => {
     
     fireEvent.press(getByText('save'));
     
-    expect(onSave).toHaveBeenCalledWith('Games', expect.any(String));
+    expect(onSave).toHaveBeenCalledWith('Games', expect.any(String), expect.any(String), undefined);
   });
 
   it('does not call onSave if name is empty', () => {

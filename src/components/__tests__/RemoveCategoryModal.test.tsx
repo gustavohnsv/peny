@@ -47,7 +47,7 @@ describe('RemoveCategoryModal', () => {
         onRemoveCategory={jest.fn()} 
       />
     );
-    expect(getByText('removeCategory')).toBeTruthy();
+    expect(getByText('manageCategories')).toBeTruthy();
     expect(getByText('Food')).toBeTruthy();
   });
 
@@ -63,7 +63,7 @@ describe('RemoveCategoryModal', () => {
   });
 
   it('calls showDialog when a category is pressed', () => {
-    const { getByText } = render(
+    const { getByTestId } = render(
       <RemoveCategoryModal 
         categories={categories} 
         transactions={transactions} 
@@ -71,7 +71,22 @@ describe('RemoveCategoryModal', () => {
       />
     );
     
-    fireEvent.press(getByText('Food'));
+    fireEvent.press(getByTestId('delete-category-1'));
     expect(mockShowDialog).toHaveBeenCalled();
+  });
+
+  it('calls onEditCategory when edit button is pressed', () => {
+    const onEditCategory = jest.fn();
+    const { getByTestId } = render(
+      <RemoveCategoryModal 
+        categories={categories} 
+        transactions={transactions} 
+        onRemoveCategory={jest.fn()} 
+        onEditCategory={onEditCategory}
+      />
+    );
+    
+    fireEvent.press(getByTestId('edit-category-1'));
+    expect(onEditCategory).toHaveBeenCalledWith(categories[0]);
   });
 });

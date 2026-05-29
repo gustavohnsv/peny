@@ -5,3 +5,7 @@ jest.mock('react-native-reanimated', () => {
   Reanimated.default.call = () => {};
   return Reanimated;
 });
+
+jest.mock('@expo/vector-icons/FontAwesome6', () => {
+  return () => null;
+});

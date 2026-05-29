@@ -18,6 +18,7 @@ export interface Category {
   id: string;
   name: string;
   color: string;
+  icon?: string;
 }
 
 export type ChartFilter = 'day' | 'month' | 'all';
@@ -26,9 +27,9 @@ const TRANSACTIONS_KEY = '@peny_transactions';
 const CATEGORIES_KEY = '@peny_categories';
 
 const DEFAULT_CATEGORIES: Category[] = [
-  { id: '1', name: 'Alimentação', color: CATEGORY_PALETTE[0] }, 
-  { id: '2', name: 'Transporte', color: CATEGORY_PALETTE[1] }, 
-  { id: '3', name: 'Lazer', color: CATEGORY_PALETTE[2] }, 
+  { id: '1', name: 'Alimentação', color: CATEGORY_PALETTE[0], icon: 'utensils' }, 
+  { id: '2', name: 'Transporte', color: CATEGORY_PALETTE[1], icon: 'bus' }, 
+  { id: '3', name: 'Lazer', color: CATEGORY_PALETTE[2], icon: 'gamepad' }, 
 ];
 
 export function useTransactions() {
@@ -83,14 +84,23 @@ export function useTransactions() {
     return true;
   }, []);
 
-  const addCategory = useCallback(async (name: string, color: string) => {
-    const newCat: Category = { id: Date.now().toString(), name, color };
+  const addCategory = useCallback(async (name: string, color: string, icon?: string) => {
+    const newCat: Category = { id: Date.now().toString(), name, color, icon };
     setCategories(prev => {
       const next = [...prev, newCat];
       AsyncStorage.setItem(CATEGORIES_KEY, JSON.stringify(next));
       return next;
     });
     return newCat.id;
+  }, []);
+
+  const updateCategory = useCallback(async (id: string, name: string, color: string, icon?: string) => {
+    setCategories(prev => {
+      const next = prev.map(c => c.id === id ? { ...c, name, color, icon } : c);
+      AsyncStorage.setItem(CATEGORIES_KEY, JSON.stringify(next));
+      return next;
+    });
+    return true;
   }, []);
 
   const removeCategory = useCallback(async (id: string) => {
@@ -202,11 +212,11 @@ export function useTransactions() {
 
   const generateMockData = async () => {
     const mockCats = [
-      { id: 'cat_1', name: 'Alimentação', color: '#FF6B6B' },
-      { id: 'cat_2', name: 'Transporte', color: '#4DABF7' },
-      { id: 'cat_3', name: 'Assinaturas', color: '#BE4BDB' },
-      { id: 'cat_4', name: 'Saúde', color: '#51CF66' },
-      { id: 'cat_5', name: 'Lazer', color: '#FAB005' },
+      { id: 'cat_1', name: 'Alimentação', color: '#FF6B6B', icon: 'utensils' },
+      { id: 'cat_2', name: 'Transporte', color: '#4DABF7', icon: 'bus' },
+      { id: 'cat_3', name: 'Assinaturas', color: '#BE4BDB', icon: 'tv' },
+      { id: 'cat_4', name: 'Saúde', color: '#51CF66', icon: 'kit-medical' },
+      { id: 'cat_5', name: 'Lazer', color: '#FAB005', icon: 'gamepad' },
     ];
     const mockTx: Transaction[] = [];
     const now = new Date();
@@ -345,7 +355,7 @@ export function useTransactions() {
 
   return {
     transactions, categories, loading, addTransaction, removeTransaction, addCategory,
-    removeCategory, clearTransactions, resetFinancialData, getChartData, getTotalExpenses, 
+    removeCategory, updateCategory, clearTransactions, resetFinancialData, getChartData, getTotalExpenses, 
     getTrendData, generateMockData, exportTransactions, importTransactions
   };
 }

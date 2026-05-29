@@ -14,9 +14,9 @@ export function CustomDialog() {
 
   return (
     <View 
-      style={StyleSheet.absoluteFill} 
+      style={[StyleSheet.absoluteFill, { zIndex: 999, elevation: 99 }]} 
       pointerEvents="box-none" 
-      className="z-[999] items-center justify-center"
+      className="items-center justify-center"
     >
       <Pressable 
         style={StyleSheet.absoluteFill} 

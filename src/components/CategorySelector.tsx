@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { Plus } from 'lucide-react-native';
+import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { useTranslation } from 'react-i18next';
 import { useThemeColors } from '../hooks/useThemeColors';
 import { Category } from '../hooks/useTransactions';
@@ -38,10 +39,7 @@ export function CategorySelector({
               }}
               className="mr-3 px-4 py-2 rounded-full border flex-row items-center"
             >
-              <View 
-                className="w-3 h-3 rounded-full mr-2" 
-                style={{ backgroundColor: cat.color }} 
-              />
+              <FontAwesome6 name={cat.icon || 'tag'} size={14} color={cat.color} className="mr-2" />
               <Text 
                 style={{ color: isSelected ? colors.text : colors.textMuted }}
                 className={isSelected ? 'font-medium' : ''}
