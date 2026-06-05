@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { View, Text, TouchableOpacity, Keyboard, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, Keyboard } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useThemeColors } from '../hooks/useThemeColors';
 import { CurrencyInput } from '../components/CurrencyInput';
@@ -88,74 +88,67 @@ export function AddScreen({
               currencySymbol={getCurrencyByCode(currency).symbol}
               locale={currencyLocale}
             />
-            <TouchableOpacity 
-              onPress={() => {
-                const methods = ['credit', 'debit', 'pix'] as const;
-                const nextIdx = (methods.indexOf(paymentMethod) + 1) % methods.length;
-                setPaymentMethod(methods[nextIdx]);
-                setInstallments(1);
-              }}
-              activeOpacity={0.7}
-              style={{
-                backgroundColor: colors.surfaceSecondary,
-                paddingHorizontal: 8,
-                paddingVertical: 4,
-                borderRadius: 8,
-                marginLeft: 12,
-              }}
-            >
-              <Text 
-                style={{ 
-                  color: colors.primary, 
-                  fontSize: 10, 
-                  fontWeight: '700',
-                  letterSpacing: 0.5
+            <View className="ml-3 items-center">
+              <TouchableOpacity 
+                onPress={() => {
+                  const methods = ['credit', 'debit', 'pix'] as const;
+                  const nextIdx = (methods.indexOf(paymentMethod) + 1) % methods.length;
+                  setPaymentMethod(methods[nextIdx]);
+                  setInstallments(1);
                 }}
-                className="uppercase"
+                activeOpacity={0.7}
+                style={{
+                  backgroundColor: colors.surfaceSecondary,
+                  paddingHorizontal: 8,
+                  paddingVertical: 4,
+                  borderRadius: 8,
+                }}
               >
-                {t(paymentMethod)}
-              </Text>
-            </TouchableOpacity>
-          </View>
-          {paymentMethod === 'credit' && (
-            <View className="mt-6 w-full items-center">
-              <Text 
-                style={{ color: colors.textSecondary }} 
-                className="text-[10px] font-bold uppercase tracking-wider mb-3"
-              >
-                {t('installments')}
-              </Text>
-              <View className="w-full">
-                <ScrollView 
-                  horizontal 
-                  showsHorizontalScrollIndicator={false} 
-                  contentContainerStyle={{ paddingHorizontal: 16 }}
+                <Text 
+                  style={{ 
+                    color: colors.primary, 
+                    fontSize: 10, 
+                    fontWeight: '700',
+                    letterSpacing: 0.5
+                  }}
+                  className="uppercase"
                 >
-                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 24].map((opt) => {
-                    const isSelected = installments === opt;
-                    return (
-                      <TouchableOpacity
-                        key={opt}
-                        onPress={() => setInstallments(opt)}
-                        style={{
-                          backgroundColor: isSelected ? colors.surfaceSecondary : colors.surface,
-                          borderColor: isSelected ? colors.border : 'transparent',
-                        }}
-                        className="mr-3 px-4 py-2 rounded-full border"
-                      >
-                        <Text
-                          style={{ color: isSelected ? colors.text : colors.textMuted }}
-                          className={isSelected ? 'font-semibold text-sm' : 'text-sm'}
-                        >
-                          {opt === 1 ? t('installments_1') : `${opt}x`}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </ScrollView>
-              </View>
+                  {t(paymentMethod)}
+                </Text>
+              </TouchableOpacity>
+              {paymentMethod === 'credit' && (
+                <TouchableOpacity
+                  onPress={() => {
+                    const opts = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 24];
+                    const nextIdx = (opts.indexOf(installments) + 1) % opts.length;
+                    setInstallments(opts[nextIdx]);
+                  }}
+                  activeOpacity={0.7}
+                  style={{
+                    backgroundColor: colors.surfaceSecondary,
+                    paddingHorizontal: 8,
+                    paddingVertical: 3,
+                    borderRadius: 6,
+                    marginTop: 6,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                  }}
+                >
+                  <Text
+                    style={{
+                      color: colors.textSecondary,
+                      fontSize: 8,
+                      fontWeight: '700',
+                      letterSpacing: 0.5,
+                    }}
+                    className="uppercase"
+                  >
+                    {installments === 1 ? t('installments_1') : `${installments}x`}
+                  </Text>
+                </TouchableOpacity>
+              )}
             </View>
-          )}
+          </View>
         </View>
 
         <View className="w-full pl-2">

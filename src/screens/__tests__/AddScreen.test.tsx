@@ -92,18 +92,21 @@ describe('AddScreen', () => {
     expect(defaultProps.onAddTransaction).toHaveBeenCalledWith(150, 'cat_1', 'pix');
   });
 
-  it('shows installments selector only when credit is selected, and saves selected installments', () => {
+  it('shows installments selector only when credit is selected, and saves selected installments by cycling', () => {
     const { getByTestId, getByText, queryByText } = render(<AddScreen {...defaultProps} />);
     
-    expect(getByText('installments')).toBeTruthy();
     expect(getByText('installments_1')).toBeTruthy();
-    expect(getByText('2x')).toBeTruthy();
-    expect(getByText('24x')).toBeTruthy();
     
     fireEvent.press(getByTestId('mock-currency-input'));
     fireEvent.press(getByTestId('mock-category-selector'));
     
-    fireEvent.press(getByText('3x'));
+    const installmentsBtn = getByText('installments_1');
+    
+    fireEvent.press(installmentsBtn);
+    expect(getByText('2x')).toBeTruthy();
+    
+    fireEvent.press(getByText('2x'));
+    expect(getByText('3x')).toBeTruthy();
     
     const saveButton = getByText('save');
     fireEvent.press(saveButton);
@@ -114,10 +117,10 @@ describe('AddScreen', () => {
   it('hides installments selector when switching to other payment methods', () => {
     const { getByText, queryByText } = render(<AddScreen {...defaultProps} />);
     
-    expect(getByText('installments')).toBeTruthy();
+    expect(getByText('installments_1')).toBeTruthy();
     
     fireEvent.press(getByText('credit'));
     
-    expect(queryByText('installments')).toBeNull();
+    expect(queryByText('installments_1')).toBeNull();
   });
 });
