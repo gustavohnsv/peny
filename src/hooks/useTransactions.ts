@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
@@ -13,6 +13,7 @@ export interface Transaction {
   date: string;
   paymentMethod?: 'credit' | 'debit' | 'pix';
   installments?: number;
+  installmentIndex?: number;
 }
 
 export interface Category {
@@ -38,6 +39,31 @@ export function useTransactions() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const expandedTransactions = useMemo(() => {
+    const expanded: Transaction[] = [];
+    transactions.forEach(t => {
+      const inst = t.installments || 1;
+      if (t.paymentMethod === 'credit' && inst > 1) {
+        const splitPrice = t.price / inst;
+        const baseDate = new Date(t.date);
+        for (let i = 0; i < inst; i++) {
+          const instDate = new Date(baseDate);
+          instDate.setMonth(baseDate.getMonth() + i);
+          expanded.push({
+            ...t,
+            id: `${t.id}-inst-${i}`,
+            price: splitPrice,
+            date: instDate.toISOString(),
+            installmentIndex: i + 1,
+          });
+        }
+      } else {
+        expanded.push(t);
+      }
+    });
+    return expanded;
+  }, [transactions]);
 
   useEffect(() => {
     loadData();
@@ -78,8 +104,9 @@ export function useTransactions() {
   }, []);
 
   const removeTransaction = useCallback(async (id: string) => {
+    const baseId = id.split('-inst-')[0];
     setTransactions(prev => {
-      const next = prev.filter(t => t.id !== id);
+      const next = prev.filter(t => t.id !== baseId);
       AsyncStorage.setItem(TRANSACTIONS_KEY, JSON.stringify(next));
       return next;
     });
@@ -139,7 +166,7 @@ export function useTransactions() {
     const m = now.getMonth();
     const y = now.getFullYear();
 
-    const filtered = transactions.filter(t => {
+    const filtered = expandedTransactions.filter(t => {
       const d = new Date(t.date);
       if (filter === 'day') return d.toDateString() === today;
       if (filter === 'month') return d.getMonth() === m && d.getFullYear() === y;
@@ -165,19 +192,19 @@ export function useTransactions() {
       return top;
     }
     return data;
-  }, [transactions, categories]);
+  }, [expandedTransactions, categories]);
 
   const getTotalExpenses = useCallback((filter: ChartFilter = 'all') => {
     const now = new Date();
     const today = now.toDateString();
     const m = now.getMonth();
     const y = now.getFullYear();
-    return transactions.reduce((s, t) => {
+    return expandedTransactions.reduce((s, t) => {
       const d = new Date(t.date);
       const match = filter === 'day' ? d.toDateString() === today : filter === 'month' ? d.getMonth() === m && d.getFullYear() === y : true;
       return match ? s + t.price : s;
     }, 0);
-  }, [transactions]);
+  }, [expandedTransactions]);
 
   const getTrendData = useCallback((filter: ChartFilter = 'month') => {
     const now = new Date();
@@ -186,7 +213,7 @@ export function useTransactions() {
       const m = now.getMonth();
       const days = new Date(y, m + 1, 0).getDate();
       const res = Array.from({ length: days }, (_, i) => ({ value: 0, label: (i + 1).toString() }));
-      transactions.forEach(t => {
+      expandedTransactions.forEach(t => {
         const d = new Date(t.date);
         if (d.getMonth() === m && d.getFullYear() === y) res[d.getDate() - 1].value += t.price;
       });
@@ -194,7 +221,7 @@ export function useTransactions() {
     }
     if (filter === 'all') {
       const res = Array.from({ length: 12 }, (_, i) => ({ value: 0, label: new Date(y, i, 1).toLocaleDateString(undefined, { month: 'short' }).toUpperCase() }));
-      transactions.forEach(t => {
+      expandedTransactions.forEach(t => {
         const d = new Date(t.date);
         if (d.getFullYear() === y) res[d.getMonth()].value += t.price;
       });
@@ -204,13 +231,13 @@ export function useTransactions() {
       const d = new Date(); d.setDate(now.getDate() - (6 - i));
       return { dateStr: d.toDateString(), label: d.toLocaleDateString(undefined, { weekday: 'short' }).toUpperCase(), value: 0 };
     });
-    transactions.forEach(t => {
+    expandedTransactions.forEach(t => {
       const d = new Date(t.date).toDateString();
       const idx = res.findIndex(item => item.dateStr === d);
       if (idx !== -1) res[idx].value += t.price;
     });
     return res.map(({ label, value }) => ({ label, value }));
-  }, [transactions]);
+  }, [expandedTransactions]);
 
   const generateMockData = async () => {
     const mockCats = [
@@ -241,9 +268,9 @@ export function useTransactions() {
   };
 
   const exportTransactions = async (symbol: string = 'R$') => {
-    if (transactions.length === 0) return { success: false, error: 'noTransactions' };
+    if (expandedTransactions.length === 0) return { success: false, error: 'noTransactions' };
     let csv = 'Date,Category,Amount,PaymentMethod\n';
-    transactions.forEach(tx => {
+    expandedTransactions.forEach(tx => {
       const cat = categories.find(c => c.id === tx.category)?.name || t('others');
       csv += `${tx.date},${cat},${tx.price.toFixed(2)},${tx.paymentMethod || ''}\n`;
     });
@@ -356,7 +383,7 @@ export function useTransactions() {
   };
 
   return {
-    transactions, categories, loading, addTransaction, removeTransaction, addCategory,
+    transactions: expandedTransactions, categories, loading, addTransaction, removeTransaction, addCategory,
     removeCategory, updateCategory, clearTransactions, resetFinancialData, getChartData, getTotalExpenses, 
     getTrendData, generateMockData, exportTransactions, importTransactions
   };

@@ -161,7 +161,11 @@ export function TransactionList({
       const formattedTime = formatTime(tx.date, locale);
       let methodStr = tx.paymentMethod ? t(tx.paymentMethod) : '';
       if (tx.paymentMethod === 'credit' && tx.installments && tx.installments > 1) {
-        methodStr += ` • ${tx.installments}x`;
+        if (tx.installmentIndex !== undefined) {
+          methodStr += ` • ${tx.installmentIndex}/${tx.installments}`;
+        } else {
+          methodStr += ` • ${tx.installments}x`;
+        }
       }
       const timeWithMethod = methodStr 
         ? `${formattedTime} • ${methodStr}`

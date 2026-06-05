@@ -85,7 +85,7 @@ describe('TransactionList', () => {
 
   it('renders credit transactions with installments correctly', () => {
     const installmentsTx = [
-      { id: 'tx_cred_3', price: 75, category: 'cat_1', date: new Date().toISOString(), paymentMethod: 'credit' as const, installments: 3 },
+      { id: 'tx_cred_3', price: 75, category: 'cat_1', date: new Date().toISOString(), paymentMethod: 'credit' as const, installments: 3, installmentIndex: 2 },
     ];
     const { getByText } = render(
       <TransactionList
@@ -98,7 +98,7 @@ describe('TransactionList', () => {
     );
 
     expect(getByText('Food')).toBeTruthy();
-    expect(getByText(/credit • 3x/)).toBeTruthy();
+    expect(getByText(/credit • 2\/3/)).toBeTruthy();
   });
 
   it('renders credit transactions without installments correctly', () => {
