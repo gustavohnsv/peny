@@ -87,6 +87,7 @@ export const RemoveCategoryModal = forwardRef<RemoveCategoryModalRef, RemoveCate
       <BottomSheetModal
         ref={bottomSheetRef}
         snapPoints={snapPoints}
+        enableDynamicSizing={false}
         backdropComponent={renderBackdrop}
         enablePanDownToClose
         handleIndicatorStyle={{ backgroundColor: '#a1a1aa', width: 44 }}
