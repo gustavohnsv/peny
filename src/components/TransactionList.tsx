@@ -12,7 +12,7 @@ import { Trash2 } from 'lucide-react-native';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { useTranslation } from 'react-i18next';
 import { useThemeColors } from '../hooks/useThemeColors';
-import { Category, Transaction } from '../hooks/useTransactions';
+import { Category, Transaction, ChartFilter } from '../hooks/useTransactions';
 import { formatCurrency, formatTime } from '../utils/formatters';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
@@ -25,6 +25,7 @@ interface TransactionListProps {
   onRemoveTransaction: (transactionId: string) => Promise<boolean>;
   currency: string;
   currencyLocale: string;
+  filter?: ChartFilter;
 }
 
 const SkeletonItem = memo(() => {
@@ -129,7 +130,8 @@ export function TransactionList({
   categories = [], 
   onRemoveTransaction, 
   currency, 
-  currencyLocale 
+  currencyLocale,
+  filter
 }: TransactionListProps) {
   const { t, i18n } = useTranslation();
   const { colors: rawColors, isDark } = useThemeColors();
@@ -147,7 +149,7 @@ export function TransactionList({
     let currentOffset = 0;
 
     transactions.forEach((tx: Transaction) => {
-      if (new Date(tx.date) > nowTime) return;
+      if (filter !== 'all' && new Date(tx.date) > nowTime) return;
 
       const date = new Date(tx.date);
       const dayStr = date.toDateString();

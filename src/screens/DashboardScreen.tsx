@@ -289,6 +289,7 @@ export function DashboardScreen({
           onRemoveTransaction={onRemoveTransaction}
           currency={currency}
           currencyLocale={getCurrencyByCode(currency).locale}
+          filter={chartFilter}
         />
       </Animated.View>
 
