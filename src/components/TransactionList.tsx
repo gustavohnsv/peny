@@ -141,11 +141,14 @@ export function TransactionList({
     const data: any[] = [];
     const heightMap: number[] = [];
     const catMap = new Map<string, Category>(categories.map(c => [c.id, c]));
-    const now = new Date().toDateString();
+    const nowTime = new Date();
+    const now = nowTime.toDateString();
     let currentHeader = '';
     let currentOffset = 0;
 
     transactions.forEach((tx: Transaction) => {
+      if (new Date(tx.date) > nowTime) return;
+
       const date = new Date(tx.date);
       const dayStr = date.toDateString();
       let title = dayStr === now ? t('today') : date.toLocaleDateString(locale, { day: '2-digit', month: 'short' });

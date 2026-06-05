@@ -119,4 +119,25 @@ describe('TransactionList', () => {
     expect(getByText(/credit/)).toBeTruthy();
     expect(queryByText(/credit • 1x/)).toBeNull();
   });
+
+  it('filters out future transactions from the transaction list', () => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    
+    const futureTxs = [
+      { id: 'tx_future', price: 40, category: 'cat_1', date: tomorrow.toISOString(), paymentMethod: 'credit' as const },
+    ];
+    
+    const { queryByText } = render(
+      <TransactionList
+        transactions={futureTxs}
+        categories={mockCategories}
+        onRemoveTransaction={jest.fn()}
+        currency="BRL"
+        currencyLocale="pt-BR"
+      />
+    );
+
+    expect(queryByText('Food')).toBeNull();
+  });
 });
