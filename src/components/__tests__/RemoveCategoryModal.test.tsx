@@ -7,6 +7,7 @@ jest.mock('@gorhom/bottom-sheet', () => {
   return {
     BottomSheetModal: ({ children }: any) => <RN.View>{children}</RN.View>,
     BottomSheetScrollView: ({ children }: any) => <RN.ScrollView>{children}</RN.ScrollView>,
+    BottomSheetView: ({ children }: any) => <RN.View>{children}</RN.View>,
     BottomSheetBackdrop: () => null,
   };
 });

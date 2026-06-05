@@ -4,6 +4,7 @@ import {
   BottomSheetBackdrop,
   BottomSheetModal,
   BottomSheetScrollView,
+  BottomSheetView,
 } from '@gorhom/bottom-sheet';
 import { Trash2 } from 'lucide-react-native';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
@@ -86,16 +87,20 @@ export const RemoveCategoryModal = forwardRef<RemoveCategoryModalRef, RemoveCate
         handleIndicatorStyle={{ backgroundColor: '#a1a1aa', width: 44 }}
         backgroundStyle={{ backgroundColor: modalBackgroundColor }}
       >
-        <View className="px-6 pt-6 pb-4">
-          <Text style={{ color: colors.text }} className="text-xl font-semibold">
-            {t('manageCategories')}
-          </Text>
-        </View>
-        <BottomSheetScrollView 
-          style={{ backgroundColor: modalBackgroundColor }}
-          className="flex-1 px-6"
-          contentContainerStyle={{ paddingBottom: 60 }}
+        <BottomSheetView 
+          style={{ backgroundColor: colors.surface }}
+          className="flex-1 pb-8"
         >
+          <View className="px-6 pt-6 pb-4">
+            <Text style={{ color: colors.text }} className="text-xl font-semibold">
+              {t('manageCategories')}
+            </Text>
+          </View>
+          <BottomSheetScrollView 
+            style={{ backgroundColor: modalBackgroundColor }}
+            className="flex-1 px-6"
+            contentContainerStyle={{ paddingBottom: 24 }}
+          >
 
           {categories.length === 0 && (
             <View className="py-8 items-center">
@@ -147,6 +152,7 @@ export const RemoveCategoryModal = forwardRef<RemoveCategoryModalRef, RemoveCate
             );
           })}
         </BottomSheetScrollView>
+        </BottomSheetView>
       </BottomSheetModal>
     );
   }
