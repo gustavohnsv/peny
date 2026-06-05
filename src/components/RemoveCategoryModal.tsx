@@ -81,79 +81,78 @@ export const RemoveCategoryModal = forwardRef<RemoveCategoryModalRef, RemoveCate
       });
     };
 
-    const snapPoints = useMemo(() => ['60%'], []);
-
     return (
       <BottomSheetModal
         ref={bottomSheetRef}
-        snapPoints={snapPoints}
-        enableDynamicSizing={false}
+        enableDynamicSizing={true}
         backdropComponent={renderBackdrop}
         enablePanDownToClose
         handleIndicatorStyle={{ backgroundColor: '#a1a1aa', width: 44 }}
         backgroundStyle={{ backgroundColor: modalBackgroundColor }}
       >
-        <View className="px-6 pt-6 pb-2">
-          <Text style={{ color: colors.text }} className="text-xl font-semibold">
-            {t('manageCategories')}
-          </Text>
-        </View>
-        <BottomSheetScrollView 
-          style={{ backgroundColor: modalBackgroundColor }}
-          className="flex-1 px-6"
-          contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 20) + 16 }}
-        >
+        <BottomSheetView style={{ backgroundColor: modalBackgroundColor, paddingBottom: Math.max(insets.bottom, 20) + 8 }}>
+          <View className="px-6 pt-6 pb-2">
+            <Text style={{ color: colors.text }} className="text-xl font-semibold">
+              {t('manageCategories')}
+            </Text>
+          </View>
+          <BottomSheetScrollView 
+            style={{ backgroundColor: modalBackgroundColor, maxHeight: 400 }}
+            className="px-6"
+            contentContainerStyle={{ paddingBottom: 12 }}
+          >
 
-          {categories.length === 0 && (
-            <View className="py-8 items-center">
-              <Text style={{ color: colors.textMuted }} className="text-center">
-                {t('noCategories')}
-              </Text>
-            </View>
-          )}
-
-          {categories.map((category) => {
-            const relatedExpenses = transactions.filter(transaction => transaction.category === category.id).length;
-
-            return (
-              <View
-                key={category.id}
-                style={{ borderBottomColor: colors.border }}
-                className="flex-row items-center py-3.5 border-b"
-              >
-                <View className="w-10 h-10 items-center justify-center mr-3">
-                  <FontAwesome6 name={category.icon || 'tag'} size={20} color={category.color} />
-                </View>
-                <View className="flex-1 mr-3">
-                  <Text style={{ color: colors.text }} className="font-semibold text-base">
-                    {category.name}
-                  </Text>
-                  <Text style={{ color: colors.textMuted }} className="text-sm">
-                    {t('expenseCount', { count: relatedExpenses })}
-                  </Text>
-                </View>
-                <View className="flex-row items-center gap-3">
-                  <TouchableOpacity
-                    testID={`edit-category-${category.id}`}
-                    onPress={() => onEditCategory?.(category)}
-                    style={{ backgroundColor: colors.surfaceSecondary, width: 36, height: 36, borderRadius: 18 }}
-                    className="items-center justify-center active:opacity-70"
-                  >
-                    <FontAwesome6 name="pencil" size={14} color={colors.textSecondary} />
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    testID={`delete-category-${category.id}`}
-                    onPress={() => handlePressCategory(category)}
-                    style={{ backgroundColor: `${colors.destructive}15`, width: 36, height: 36, borderRadius: 18 }}
-                    className="items-center justify-center active:opacity-70"
-                  >
-                    <FontAwesome6 name="trash" size={14} color={colors.destructive} />
-                  </TouchableOpacity>
-                </View>
+            {categories.length === 0 && (
+              <View className="py-8 items-center">
+                <Text style={{ color: colors.textMuted }} className="text-center">
+                  {t('noCategories')}
+                </Text>
               </View>
-            );
-          })}
-        </BottomSheetScrollView>
+            )}
+
+            {categories.map((category) => {
+              const relatedExpenses = transactions.filter(transaction => transaction.category === category.id).length;
+
+              return (
+                <View
+                  key={category.id}
+                  style={{ borderBottomColor: colors.border }}
+                  className="flex-row items-center py-3.5 border-b"
+                >
+                  <View className="w-10 h-10 items-center justify-center mr-3">
+                    <FontAwesome6 name={category.icon || 'tag'} size={20} color={category.color} />
+                  </View>
+                  <View className="flex-1 mr-3">
+                    <Text style={{ color: colors.text }} className="font-semibold text-base">
+                      {category.name}
+                    </Text>
+                    <Text style={{ color: colors.textMuted }} className="text-sm">
+                      {t('expenseCount', { count: relatedExpenses })}
+                    </Text>
+                  </View>
+                  <View className="flex-row items-center gap-3">
+                    <TouchableOpacity
+                      testID={`edit-category-${category.id}`}
+                      onPress={() => onEditCategory?.(category)}
+                      style={{ backgroundColor: colors.surfaceSecondary, width: 36, height: 36, borderRadius: 18 }}
+                      className="items-center justify-center active:opacity-70"
+                    >
+                      <FontAwesome6 name="pencil" size={14} color={colors.textSecondary} />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      testID={`delete-category-${category.id}`}
+                      onPress={() => handlePressCategory(category)}
+                      style={{ backgroundColor: `${colors.destructive}15`, width: 36, height: 36, borderRadius: 18 }}
+                      className="items-center justify-center active:opacity-70"
+                    >
+                      <FontAwesome6 name="trash" size={14} color={colors.destructive} />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              );
+            })}
+          </BottomSheetScrollView>
+        </BottomSheetView>
       </BottomSheetModal>
     );
   }
