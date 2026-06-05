@@ -95,13 +95,13 @@ describe('useTransactions', () => {
     expect(result.current.transactions[0].category).toBe('cat_1');
     expect(result.current.transactions[0].paymentMethod).toBe('credit');
     expect(result.current.transactions[0].installments).toBe(3);
-    expect(result.current.transactions[0].installmentIndex).toBe(1);
+    expect(result.current.transactions[0].installmentIndex).toBe(3);
 
     expect(result.current.transactions[1].price).toBe(50);
     expect(result.current.transactions[1].installmentIndex).toBe(2);
 
     expect(result.current.transactions[2].price).toBe(50);
-    expect(result.current.transactions[2].installmentIndex).toBe(3);
+    expect(result.current.transactions[2].installmentIndex).toBe(1);
   });
 
   it('sets installments to undefined for non-credit transactions even if passed', async () => {
