@@ -13,6 +13,8 @@ import { useThemeColors } from '../hooks/useThemeColors';
 import { Category, Transaction } from '../hooks/useTransactions';
 import { useDialog } from '../hooks/useDialog';
 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 export interface RemoveCategoryModalRef {
   present: () => void;
   dismiss: () => void;
@@ -31,6 +33,7 @@ export const RemoveCategoryModal = forwardRef<RemoveCategoryModalRef, RemoveCate
     const { colors, isDark } = useThemeColors();
     const { t } = useTranslation();
     const { showDialog } = useDialog();
+    const insets = useSafeAreaInsets();
     const modalBackgroundColor = colors.surface;
 
     useImperativeHandle(ref, () => ({
@@ -78,29 +81,27 @@ export const RemoveCategoryModal = forwardRef<RemoveCategoryModalRef, RemoveCate
       });
     };
 
+    const snapPoints = useMemo(() => ['60%'], []);
+
     return (
       <BottomSheetModal
         ref={bottomSheetRef}
-        enableDynamicSizing={true}
+        snapPoints={snapPoints}
         backdropComponent={renderBackdrop}
         enablePanDownToClose
         handleIndicatorStyle={{ backgroundColor: '#a1a1aa', width: 44 }}
         backgroundStyle={{ backgroundColor: modalBackgroundColor }}
       >
-        <BottomSheetView 
-          style={{ backgroundColor: colors.surface }}
-          className="flex-1 pb-8"
+        <View className="px-6 pt-6 pb-2">
+          <Text style={{ color: colors.text }} className="text-xl font-semibold">
+            {t('manageCategories')}
+          </Text>
+        </View>
+        <BottomSheetScrollView 
+          style={{ backgroundColor: modalBackgroundColor }}
+          className="flex-1 px-6"
+          contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 20) + 16 }}
         >
-          <View className="px-6 pt-6 pb-4">
-            <Text style={{ color: colors.text }} className="text-xl font-semibold">
-              {t('manageCategories')}
-            </Text>
-          </View>
-          <BottomSheetScrollView 
-            style={{ backgroundColor: modalBackgroundColor }}
-            className="flex-1 px-6"
-            contentContainerStyle={{ paddingBottom: 24 }}
-          >
 
           {categories.length === 0 && (
             <View className="py-8 items-center">
@@ -117,7 +118,7 @@ export const RemoveCategoryModal = forwardRef<RemoveCategoryModalRef, RemoveCate
               <View
                 key={category.id}
                 style={{ borderBottomColor: colors.border }}
-                className="flex-row items-center py-3 border-b"
+                className="flex-row items-center py-3.5 border-b"
               >
                 <View className="w-10 h-10 items-center justify-center mr-3">
                   <FontAwesome6 name={category.icon || 'tag'} size={20} color={category.color} />
@@ -152,7 +153,6 @@ export const RemoveCategoryModal = forwardRef<RemoveCategoryModalRef, RemoveCate
             );
           })}
         </BottomSheetScrollView>
-        </BottomSheetView>
       </BottomSheetModal>
     );
   }

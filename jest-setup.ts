@@ -9,3 +9,11 @@ jest.mock('react-native-reanimated', () => {
 jest.mock('@expo/vector-icons/FontAwesome6', () => {
   return () => null;
 });
+
+jest.mock('react-native-safe-area-context', () => {
+  return {
+    SafeAreaProvider: ({ children }: any) => children,
+    SafeAreaView: ({ children }: any) => children,
+    useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
+  };
+});
