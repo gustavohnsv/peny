@@ -82,4 +82,41 @@ describe('TransactionList', () => {
 
     expect(getByText('noDataPeriod')).toBeTruthy();
   });
+
+  it('renders credit transactions with installments correctly', () => {
+    const installmentsTx = [
+      { id: 'tx_cred_3', price: 75, category: 'cat_1', date: new Date().toISOString(), paymentMethod: 'credit' as const, installments: 3 },
+    ];
+    const { getByText } = render(
+      <TransactionList
+        transactions={installmentsTx}
+        categories={mockCategories}
+        onRemoveTransaction={jest.fn()}
+        currency="BRL"
+        currencyLocale="pt-BR"
+      />
+    );
+
+    expect(getByText('Food')).toBeTruthy();
+    expect(getByText(/credit • 3x/)).toBeTruthy();
+  });
+
+  it('renders credit transactions without installments correctly', () => {
+    const singleCredTx = [
+      { id: 'tx_cred_1', price: 30, category: 'cat_1', date: new Date().toISOString(), paymentMethod: 'credit' as const },
+    ];
+    const { getByText, queryByText } = render(
+      <TransactionList
+        transactions={singleCredTx}
+        categories={mockCategories}
+        onRemoveTransaction={jest.fn()}
+        currency="BRL"
+        currencyLocale="pt-BR"
+      />
+    );
+
+    expect(getByText('Food')).toBeTruthy();
+    expect(getByText(/credit/)).toBeTruthy();
+    expect(queryByText(/credit • 1x/)).toBeNull();
+  });
 });

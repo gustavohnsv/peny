@@ -83,6 +83,32 @@ describe('useTransactions', () => {
     );
   });
 
+  it('adds a credit transaction with installments correctly', async () => {
+    const { result } = renderHook(() => useTransactions());
+
+    await act(async () => {
+      await result.current.addTransaction(150, 'cat_1', 'credit', 3);
+    });
+
+    expect(result.current.transactions.length).toBe(1);
+    expect(result.current.transactions[0].price).toBe(150);
+    expect(result.current.transactions[0].category).toBe('cat_1');
+    expect(result.current.transactions[0].paymentMethod).toBe('credit');
+    expect(result.current.transactions[0].installments).toBe(3);
+  });
+
+  it('sets installments to undefined for non-credit transactions even if passed', async () => {
+    const { result } = renderHook(() => useTransactions());
+
+    await act(async () => {
+      await result.current.addTransaction(100, 'cat_1', 'pix', 3);
+    });
+
+    expect(result.current.transactions.length).toBe(1);
+    expect(result.current.transactions[0].paymentMethod).toBe('pix');
+    expect(result.current.transactions[0].installments).toBeUndefined();
+  });
+
   it('removes a transaction correctly', async () => {
     const mockTx = [{ id: 'tx_1', price: 50, category: 'cat_1', date: new Date().toISOString() }];
     (AsyncStorage.getItem as jest.Mock).mockImplementation((key) => {

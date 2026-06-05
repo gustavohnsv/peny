@@ -80,11 +80,9 @@ describe('AddScreen', () => {
     
     const paymentButton = getByText('credit');
     
-    // Cycle to 'debit'
     fireEvent.press(paymentButton);
     expect(getByText('debit')).toBeTruthy();
     
-    // Cycle to 'pix'
     fireEvent.press(getByText('debit'));
     expect(getByText('pix')).toBeTruthy();
     
@@ -92,5 +90,34 @@ describe('AddScreen', () => {
     fireEvent.press(saveButton);
     
     expect(defaultProps.onAddTransaction).toHaveBeenCalledWith(150, 'cat_1', 'pix');
+  });
+
+  it('shows installments selector only when credit is selected, and saves selected installments', () => {
+    const { getByTestId, getByText, queryByText } = render(<AddScreen {...defaultProps} />);
+    
+    expect(getByText('installments')).toBeTruthy();
+    expect(getByText('installments_1')).toBeTruthy();
+    expect(getByText('2x')).toBeTruthy();
+    expect(getByText('24x')).toBeTruthy();
+    
+    fireEvent.press(getByTestId('mock-currency-input'));
+    fireEvent.press(getByTestId('mock-category-selector'));
+    
+    fireEvent.press(getByText('3x'));
+    
+    const saveButton = getByText('save');
+    fireEvent.press(saveButton);
+    
+    expect(defaultProps.onAddTransaction).toHaveBeenCalledWith(150, 'cat_1', 'credit', 3);
+  });
+
+  it('hides installments selector when switching to other payment methods', () => {
+    const { getByText, queryByText } = render(<AddScreen {...defaultProps} />);
+    
+    expect(getByText('installments')).toBeTruthy();
+    
+    fireEvent.press(getByText('credit'));
+    
+    expect(queryByText('installments')).toBeNull();
   });
 });

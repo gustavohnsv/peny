@@ -159,8 +159,12 @@ export function TransactionList({
 
       const cat = catMap.get(tx.category);
       const formattedTime = formatTime(tx.date, locale);
-      const timeWithMethod = tx.paymentMethod 
-        ? `${formattedTime} • ${t(tx.paymentMethod)}`
+      let methodStr = tx.paymentMethod ? t(tx.paymentMethod) : '';
+      if (tx.paymentMethod === 'credit' && tx.installments && tx.installments > 1) {
+        methodStr += ` • ${tx.installments}x`;
+      }
+      const timeWithMethod = methodStr 
+        ? `${formattedTime} • ${methodStr}`
         : formattedTime;
 
       data.push({

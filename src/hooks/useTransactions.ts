@@ -12,6 +12,7 @@ export interface Transaction {
   category: string;
   date: string;
   paymentMethod?: 'credit' | 'debit' | 'pix';
+  installments?: number;
 }
 
 export interface Category {
@@ -60,13 +61,14 @@ export function useTransactions() {
     }
   };
 
-  const addTransaction = useCallback(async (price: number, categoryId: string, paymentMethod?: 'credit' | 'debit' | 'pix') => {
+  const addTransaction = useCallback(async (price: number, categoryId: string, paymentMethod?: 'credit' | 'debit' | 'pix', installments?: number) => {
     const newTx: Transaction = {
       id: Date.now().toString(),
       price,
       category: categoryId,
       date: new Date().toISOString(),
       paymentMethod,
+      installments: paymentMethod === 'credit' ? installments : undefined,
     };
     setTransactions(prev => {
       const next = [newTx, ...prev];
