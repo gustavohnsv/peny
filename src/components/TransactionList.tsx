@@ -190,7 +190,7 @@ export function TransactionList({
     });
 
     return { flattenedData: data, totalHeightMap: heightMap };
-  }, [transactions, categories, locale, t, currency, currencyLocale]);
+  }, [transactions, categories, locale, t, currency, currencyLocale, filter]);
 
   const renderItem = useCallback(({ item }: { item: any }) => {
     if (item.isHeader) {
